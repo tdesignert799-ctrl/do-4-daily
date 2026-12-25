@@ -1,4 +1,4 @@
-const CACHE='do4daily-static-v0.1-theme7';
+const CACHE='do4daily-static-v0.2-sync1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(x=>x.startsWith('do4daily-static-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
