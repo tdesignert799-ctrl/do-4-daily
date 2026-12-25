@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#19734f"><title>Do 4 Daily</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2319734f'/%3E%3Cpath d='M16 17h14v14H16zM34 17h14v14H34zM16 35h14v14H16z' fill='white'/%3E%3Cpath d='m34 41 6 6 12-13' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--text:#182821;--muted:#697970;--line:#e0e7e1;--soft:#edf4ef;--accent:#19734f;--accent2:#e3f3e8;--shadow:0 4px 20px #142c1c09;--danger:#b63d39;--fs:15px}
+*{box-sizing:border-box}html{font-size:var(--fs)}body{margin:0;font-family:"Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button{border:0;background:none}button:disabled{opacity:.45;cursor:not-allowed}a{color:var(--accent)}.dark{color-scheme:dark;--bg:#161d19;--panel:#202a24;--text:#e9f0eb;--muted:#a6b4aa;--line:#38453c;--soft:#2a3930;--accent:#76d6a3;--accent2:#234335;--shadow:none;--danger:#ff9690}
+.site-header{height:68px;position:sticky;top:0;z-index:15;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1160px)/2));gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.22rem;letter-spacing:-.055em;white-space:nowrap}.mark{display:grid;grid-template-columns:repeat(2,6px);gap:3px;background:#19734f;padding:9px;border-radius:10px;transform:rotate(-3deg)}.mark i{height:6px;border:1.5px solid white;border-radius:1px}.mark i:last-child{background:white}.status{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:7px;white-space:nowrap}.status-dot{width:8px;height:8px;border-radius:50%;background:#35a16a}.status.bad .status-dot{background:#e29b35}.wrap{max-width:1200px;padding:28px 24px 114px;margin:auto}.eyebrow{font-size:.75rem;font-weight:700;color:var(--accent);letter-spacing:.07em}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 19px}.heading h1{font-size:1.85rem;letter-spacing:-.055em;margin:0;line-height:1.3}.heading p{margin:5px 0 0;color:var(--muted);font-size:.86rem}.pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 11px;font-size:.75rem;white-space:nowrap;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:650;font-size:.87rem;min-height:40px}.btn.primary{background:var(--accent);color:var(--panel);border-color:transparent}.btn.danger{color:var(--danger)}.btn.ghost{border:0;background:transparent}.iconbtn{width:35px;height:35px;border:1px solid var(--line);border-radius:10px;display:inline-grid;place-items:center;background:var(--panel);font-size:1.2rem;flex:none}.muted{color:var(--muted)}.small{font-size:.8rem}.sectiontitle{font-size:1rem;margin:0;letter-spacing:-.025em}.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -8px 36px #152e1c08}.nav-inner{display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;margin:auto}.nav button{height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.76rem;color:var(--muted);font-weight:650;white-space:nowrap;position:relative}.nav button.active{color:var(--accent)}.nav button.active:before{content:"";position:absolute;top:0;left:32%;right:32%;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}.nav-icon{width:25px;height:25px;display:grid;place-items:center;font-size:1.3rem;line-height:1}.nav button.active .nav-icon{background:var(--accent2);border-radius:8px;width:44px}.fab{position:fixed;right:max(24px,calc((100vw - 1160px)/2));bottom:90px;z-index:18;border-radius:17px;background:#19734f;color:#fff;box-shadow:0 8px 26px #0a4d3c3b;width:58px;height:58px;display:grid;place-items:center;font-size:2rem;line-height:1}.toast{position:fixed;z-index:100;bottom:88px;left:50%;transform:translateX(-50%);background:#213d30;color:#fff;max-width:calc(100vw - 24px);padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 30px #0003;font-size:.86rem}.toast[hidden]{display:none}.toast button{color:#b9f5d3;font-weight:700;white-space:nowrap}
+.routine-layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(430px,1.38fr);gap:18px;align-items:start}.calendar{padding:20px}.calendar .month-label{font-size:1.06rem;font-weight:800;letter-spacing:-.03em}.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:3px;gap:2px}.seg button{border-radius:7px;padding:6px 11px;font-size:.78rem;font-weight:650;color:var(--muted)}.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px #0001}.daygrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin-top:15px}.dow{font-size:.72rem;color:var(--muted);padding:4px 0}.datecell{min-width:0;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;font-size:.78rem;line-height:1;font-weight:650;min-height:44px;justify-content:center;border:1px solid transparent}.datecell.sel{border-color:var(--accent);background:var(--soft)}.datecell.today{font-weight:900;color:var(--accent)}.daynum{width:31px;height:31px;border-radius:50%;display:grid;place-items:center}.complete .daynum{background:#19734f;color:#fff}.partial .daynum{background:#c8eccc;color:#255c38}.miss .daynum{background:var(--line);color:var(--muted)}.datecell.outmonth{opacity:.4}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--muted);margin-top:15px}.legend span{display:flex;gap:4px;align-items:center}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}.summary{padding:17px;margin-top:14px;background:var(--accent2);border-radius:12px}.summary strong{font-size:1.4rem;color:var(--accent)}.progress{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 5px}.progress span{display:block;height:100%;background:var(--accent);border-radius:5px}.routine-list{padding:20px}.rgroup{font-size:.78rem;font-weight:700;color:var(--muted);margin:18px 0 5px}.routine-row{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.routine-row:last-child{border:0}.routine-name{flex:1;display:flex;align-items:center;gap:11px;text-align:left;padding:0;min-width:0}.r-emoji{width:43px;height:43px;flex:none;background:var(--soft);border-radius:12px;display:grid;place-items:center;font-size:1.4rem}.r-name{font-weight:730;font-size:.95rem;overflow-wrap:anywhere}.r-meta{font-size:.73rem;color:var(--muted);margin-top:4px;display:block}.record-btn{min-width:45px;height:42px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-weight:750;padding:0 10px;flex:none}.record-btn.checked{background:var(--accent2);border-color:var(--accent);color:var(--accent)}.empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:.87rem}.empty strong{display:block;margin-bottom:5px;color:var(--text)}.tag{background:var(--soft);border-radius:6px;font-size:.73rem;padding:3px 7px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(220px,1fr));gap:14px;height:calc(100dvh - 238px);min-height:490px}.quad{min-width:0;min-height:0;border:1px solid var(--line);border-top:4px solid var(--q);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}.quad-head{display:flex;padding:14px 13px 11px;gap:8px;align-items:center;text-align:left;width:100%;border-bottom:1px solid var(--line);min-height:58px;flex:none}.qicon{display:grid;place-items:center;min-width:28px;height:28px;border-radius:7px;background:color-mix(in srgb,var(--q) 14%,var(--panel));color:var(--q);font-weight:800}.qtitle{font-size:.95rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere;flex:1}.qcount{color:var(--muted);font-size:.76rem}.qedit{color:var(--muted);font-size:.85rem}.q-list{flex:1;min-height:0;overflow:auto;padding:8px;scrollbar-width:thin;overscroll-behavior:contain}.q-list.drop-active{background:var(--soft);outline:2px dashed var(--q);outline-offset:-3px}.task-row{display:flex;align-items:flex-start;gap:7px;border:1px solid var(--line);border-radius:9px;padding:8px 7px;background:var(--panel);margin-bottom:6px;position:relative;min-height:48px;transition:background .1s}.task-row:hover{background:var(--soft)}.task-title{padding:2px 0;text-align:left;flex:1;min-width:0;font-weight:600;line-height:1.36;overflow-wrap:anywhere;user-select:none}.task-title .tiny{display:block;color:var(--muted);font-size:.69rem;font-weight:400;margin-top:4px}.task-row.done .task-title{text-decoration:line-through;color:var(--muted)}.check{appearance:none;width:18px;height:18px;margin:3px 0 0;flex:none;border:1.5px solid var(--muted);border-radius:5px;cursor:pointer;display:grid;place-items:center;background:var(--panel)}.check:checked{background:#19734f;border-color:#19734f}.check:checked:after{content:"✓";color:#fff;font-size:13px;font-weight:800}.handle{touch-action:none;user-select:none;cursor:grab;color:var(--muted);font-size:1.15rem;line-height:1;padding:4px 2px;min-width:24px;min-height:30px;display:grid;place-items:center}.handle:active{cursor:grabbing}.task-row.drag-source,.subrow.drag-source{opacity:.28}.drag-ghost{position:fixed;pointer-events:none;z-index:9999;background:var(--panel);border:2px solid var(--accent);border-radius:11px;padding:12px 16px;box-shadow:0 10px 35px #0003;max-width:220px;overflow-wrap:anywhere;font-weight:700;transform:translate(-50%,-55%)}.drag-before{box-shadow:0 -3px var(--accent)}.drag-after{box-shadow:0 3px var(--accent)}.board-tip{font-size:.78rem;color:var(--muted);margin-top:9px}.inbox-label{font-size:.67rem;display:inline-block;color:var(--muted);font-weight:600;margin-top:3px}
+.settings-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.setting-panel{padding:18px 20px}.settings-heading{font-size:.83rem;color:var(--accent);margin:0 0 10px;font-weight:800}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);min-height:48px}.setting-row:last-child{border:0}.setting-row>div:first-child{min-width:0}.s-title{font-weight:650;font-size:.9rem}.s-desc{font-size:.73rem;color:var(--muted);margin-top:4px}.setting-row select{max-width:50%;width:auto}.setting-row button.btn{min-width:max-content}.switch{appearance:none;width:42px;height:24px;flex:none;background:var(--line);border-radius:20px;position:relative;cursor:pointer;margin:0}.switch:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0002;transition:transform .15s}.switch:checked{background:#19734f}.switch:checked:before{transform:translateX(18px)}.account-box{background:var(--soft);padding:12px;border-radius:10px;margin:8px 0;font-size:.82rem;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:22px 22px 0 0;background:var(--panel);color:var(--text);padding:0;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,620px);max-height:90dvh;max-width:100%;box-shadow:0 -10px 50px #0003;overflow:auto}dialog::backdrop{background:#15291d66;backdrop-filter:blur(2px)}.sheet{padding:15px 22px 25px}.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}.sheet-top h2{font-size:1.28rem;letter-spacing:-.04em;margin:0}.sheet-grip{width:36px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 13px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label,.label{font-size:.82rem;font-weight:700;color:var(--muted)}input[type=text],input[type=number],input[type=date],input[type=time],input[type=color],select,textarea{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:10px 11px;min-width:0;width:100%;min-height:40px;outline-offset:2px}textarea{resize:vertical;min-height:88px}input[type=color]{padding:3px;height:42px;max-width:100px}input[type=checkbox]:not(.check):not(.switch){accent-color:#19734f;cursor:pointer}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.sheet-actions{display:flex;gap:8px;justify-content:flex-end;padding-top:14px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--panel);margin-bottom:-6px}.sheet-actions .primary{flex:1}.menu-list{display:grid;gap:5px}.menu-list button{display:flex;align-items:center;justify-content:space-between;text-align:left;font-weight:650;border-bottom:1px solid var(--line);padding:13px 4px}.menu-list button:last-child{border:0}.menu-list button.danger{color:var(--danger)}.weekday-picker{display:flex;gap:4px}.weekday-picker label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:7px 2px;cursor:pointer;font-size:.78rem}.weekday-picker label:has(input:checked){background:var(--accent2);color:var(--accent);border-color:var(--accent)}.weekday-picker input{position:absolute;opacity:0;width:1px}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--sw);color:#fff;font-size:1rem;font-weight:800}.swatch.active{outline:2px solid var(--text);outline-offset:2px}.emoji-grid{display:flex;gap:5px;flex-wrap:wrap}.emoji-grid button{width:39px;height:39px;border-radius:9px;border:1px solid var(--line);font-size:1.3rem}.emoji-grid button.active{background:var(--accent2);border-color:var(--accent)}.subrow{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--line);position:relative}.subrow input[type=text]{flex:1;min-width:0;border:0;background:var(--soft)}.subrow .remove{font-size:1.2rem;color:var(--muted);min-width:27px}.chart{height:180px;display:flex;align-items:end;gap:6px;padding:14px 0 0;border-bottom:1px solid var(--line);margin:10px 0}.chart-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.chart-bar{width:75%;max-width:42px;background:#409b65;border-radius:5px 5px 0 0;min-height:0}.chart-val{font-size:.7rem;font-weight:700}.chart-label{font-size:.65rem;color:var(--muted);min-height:28px;text-align:center;overflow-wrap:anywhere}.record-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;gap:10px}.record-row strong{font-size:.87rem}.listline{margin-bottom:10px;padding:11px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;gap:9px}.listline>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.notice{font-size:.8rem;color:var(--muted);padding:10px;background:var(--soft);border-radius:9px;margin:8px 0}.notice.warn{background:#f6e7c9;color:#765821}
+@media(max-width:720px){.site-header{height:55px;padding:0 13px}.brand{font-size:1.1rem}.status{font-size:.72rem}.wrap{padding:17px 10px 105px}.heading{margin:3px 3px 13px}.heading h1{font-size:1.45rem}.heading p{font-size:.78rem}.routine-layout,.settings-layout{grid-template-columns:1fr;gap:12px}.calendar,.routine-list{padding:15px}.calendar .month-label{font-size:1rem}.summary{padding:12px;margin-top:10px}.board{gap:8px;grid-template-rows:repeat(2,minmax(172px,1fr));height:calc(100dvh - 195px);min-height:365px}.quad{border-radius:11px}.quad-head{padding:8px 6px;gap:4px;min-height:55px}.qicon{min-width:22px;height:23px;font-size:.8rem}.qtitle{font-size:.79rem}.qcount{font-size:.65rem}.qedit{display:none}.q-list{padding:5px}.task-row{padding:7px 4px;gap:4px;min-height:45px}.task-title{font-size:.81rem}.task-row .check{width:16px;height:16px}.handle{min-width:21px;padding:3px 0}.task-title .tiny{font-size:.62rem}.fab{right:16px;bottom:83px;width:53px;height:53px;border-radius:16px}.nav button{height:64px;font-size:.7rem}.nav-icon{font-size:1.2rem}.nav button.active .nav-icon{width:40px}.board-tip{margin-left:3px;font-size:.7rem}.sheet{padding:12px 16px 20px}.setting-panel{padding:15px}.daycell{min-height:38px}.daynum{width:29px;height:29px}.pill{font-size:.7rem;padding:5px 8px}.toast{bottom:80px;width:max-content}.r-emoji{width:38px;height:38px}.routine-row{gap:8px}.routine-name{gap:8px}}
+@media(max-width:360px){.qtitle{font-size:.73rem}.qicon{display:none}.nav button{font-size:.63rem}.r-name{font-size:.87rem}.status{font-size:.65rem}}
+
+/* Compact routine layout inherits the selected app theme. */
+
+html.routine-view .site-header{display:none}
+html.routine-view .wrap{padding:0 16px 106px;max-width:940px}
+html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
+.routine-top{position:sticky;top:0;z-index:15;background:var(--panel);padding:7px 0 0;border-bottom:1px solid var(--line)}
+.routine-toolbar{display:flex;align-items:center;justify-content:space-between;min-height:40px;gap:7px;padding:0 3px}
+.month-trigger{font-size:1.14rem;font-weight:800;letter-spacing:-.04em;padding:6px 2px;text-align:left;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.month-trigger .chev{font-size:.85rem;font-weight:500;color:var(--muted)}
+.routine-tools{display:flex;align-items:center;gap:4px}
+.routine-tool{display:grid;place-items:center;min-width:34px;height:34px;padding:0 5px;border-radius:8px;font-size:1.13rem;font-weight:750}
+.routine-tool:hover,.routine-tool.active{background:var(--soft);color:var(--accent)}
+.streak-chip{font-size:.82rem;color:#a86b17;background:#fff3dd;border-radius:8px;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 8px;white-space:nowrap;font-weight:800}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;touch-action:pan-y;user-select:none;padding:3px 1px 6px}
+.week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:12px;padding:5px 0 6px;min-height:57px;min-width:0;color:var(--muted)}
+.week-day .day-of-week{font-size:.74rem;font-weight:650;line-height:1}
+.week-day .week-num{width:31px;height:31px;border-radius:11px;background:#f3f5f3;display:grid;place-items:center;font-size:.86rem;color:#53615a;font-weight:700}
+.week-day.complete .week-num{background:#19734f;color:#fff}
+.week-day.partial .week-num{background:#d1ebd7;color:#25633c}
+.week-day.miss .week-num{background:#e9edeb;color:#88918b}
+.week-day.sel{border-color:#97c5a6;background:#eff7f1}
+.week-day.sel .day-of-week{color:#19734f;font-weight:800}
+.week-day.sel .week-num{outline:1px solid #73a98a;outline-offset:1px}
+.week-day.today .week-num{font-weight:900;box-shadow:inset 0 -2px 0 #73a98a}
+.compact-routines{margin-top:8px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}
+.compact-routines .routine-row{display:grid;grid-template-columns:minmax(74px,20%) minmax(0,1fr) minmax(55px,auto);gap:0;align-items:stretch;padding:0;min-height:48px;margin:0;border-bottom:1px solid var(--line)}
+.compact-routines .routine-row:last-child{border-bottom:0}
+.routine-slot{font-size:.72rem;color:var(--muted);border-right:1px solid var(--line);padding:8px 9px;overflow-wrap:anywhere;display:flex;align-items:center}
+.compact-routines .routine-name{gap:7px;padding:8px 10px;width:100%}
+.compact-routines .r-emoji{width:auto;height:auto;background:transparent;border-radius:0;font-size:1.04rem}
+.compact-routines .r-name{font-size:.89rem;line-height:1.25;font-weight:620}
+.compact-routines .r-meta{font-size:.68rem;margin-top:3px;line-height:1.25}
+.compact-routines .record-btn{border:0;border-left:1px solid var(--line);border-radius:0;height:100%;min-height:48px;min-width:55px;max-width:100px;padding:5px 8px;font-size:.82rem;color:#89948d}
+.compact-routines .record-btn.checked{background:#f0f8f2;color:#19734f}
+.compact-routines .record-btn .record-main{display:block;font-size:1.05rem;line-height:1.2}
+.compact-routines .record-btn .record-value{display:block;font-size:.71rem;line-height:1.2;margin-top:3px;font-weight:700}
+.compact-routines .routine-row.sorting{grid-template-columns:30px minmax(64px,17%) minmax(0,1fr) 64px}
+.compact-routines .routine-row.sorting .routine-slot{padding-left:5px}
+.routine-sort-handle{align-self:stretch;min-width:30px;border-right:1px solid var(--line)}
+.routine-sort-keys{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;border-left:1px solid var(--line)}
+.routine-sort-keys button{min-height:34px;padding:2px;font-size:1rem;color:var(--muted)}
+.routine-sort-keys button:hover{background:var(--soft)}
+.compact-routines .routine-row.drag-source{opacity:.3}
+.compact-routines .empty{padding:26px 12px}
+.routine-empty-actions{padding:0 12px 15px;display:flex;justify-content:center}
+@media(max-width:720px){
+  html.routine-view .wrap{padding:0 8px 96px}
+  .routine-top{padding-top:3px}
+  .routine-toolbar{min-height:38px}
+  .routine-tools{gap:1px}
+  .week-strip{padding-bottom:5px}
+  .compact-routines{margin-top:7px}
+  .compact-routines .routine-row{min-height:46px;grid-template-columns:minmax(60px,21%) minmax(0,1fr) minmax(50px,auto)}
+  .compact-routines .record-btn{min-height:46px;min-width:50px;max-width:82px;padding:5px 6px}
+  .compact-routines .routine-name{padding:7px;gap:6px}
+  .routine-slot{padding:6px;font-size:.7rem}
+  .compact-routines .r-name{font-size:.86rem}
+  .compact-routines .routine-row.sorting{grid-template-columns:29px minmax(50px,15%) minmax(0,1fr) 60px}
+}
+
+/* Routine editor: independent search picker, seven highlights and custom colour. */
+.routine-title-line{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center}
+.routine-icon-picker{border:1px solid var(--line);background:var(--soft);border-radius:10px;min-height:44px;font-size:1.45rem;display:grid;place-items:center}
+#emojiDialog{max-height:78dvh;max-width:min(100%,620px);overflow:auto}
+#emojiDialog .sheet-top{margin-bottom:12px}
+.emoji-search{display:flex;gap:7px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+.emoji-search input{border:0;background:transparent;flex:1;min-width:0;padding:10px 2px}
+.emoji-categories{display:flex;gap:5px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:thin}
+.emoji-cat{white-space:nowrap;border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:.75rem;color:var(--muted);flex:none}
+.emoji-cat.on{border-color:var(--accent);background:var(--accent2);color:var(--accent);font-weight:700}
+.emoji-results{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-height:42dvh;overflow:auto;overscroll-behavior:contain;padding:3px}
+.emoji-result{font-size:1.65rem;line-height:1;aspect-ratio:1;min-width:0;border-radius:10px;display:grid;place-items:center;padding:3px;border:1px solid transparent}
+.emoji-result:hover,.emoji-result.selected{background:var(--accent2);border-color:var(--accent)}
+.emoji-none{grid-column:1/-1;padding:30px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.emoji-paste{display:flex;align-items:center;gap:7px;margin-top:12px}
+.emoji-paste input{flex:1}
+.highlight-editor{padding:12px 0;border-bottom:1px solid var(--line)}
+.highlight-editor .setting-row{border:none;padding:0 0 10px}
+.hl-preview{display:grid;grid-template-columns:24% minmax(0,1fr) 46px;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;color:var(--hl-fg,var(--text));background:var(--hl-bg,var(--panel));min-height:46px;font-size:.85rem}
+.hl-preview>span{display:flex;align-items:center;padding:9px 8px;overflow-wrap:anywhere;min-width:0}
+.hl-preview>span+span{border-left:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+.hl-preview .hl-check{justify-content:center;font-size:1.05rem;font-weight:700}
+.hl-swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.hl-choice{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.hl-color{width:32px;height:32px;border-radius:50%;background:var(--sw);border:1px solid #0002;font-size:.88rem;font-weight:800;color:#2e3b32;display:grid;place-items:center}
+.hl-choice.active .hl-color{outline:2px solid var(--accent);outline-offset:2px}
+.hl-choice small{font-size:.68rem;color:var(--muted)}
+.hl-custom{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.83rem}
+.hl-custom .custom-control{display:flex;align-items:center;gap:8px}
+.hl-custom input[type=color]{width:54px;min-height:35px;height:35px;padding:3px}
+.hl-hex{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.compact-routines .routine-row.highlighted{background:var(--hl-bg);color:var(--hl-fg)}
+.compact-routines .routine-row.highlighted .routine-slot,.compact-routines .routine-row.highlighted .routine-name,.compact-routines .routine-row.highlighted .r-meta,.compact-routines .routine-row.highlighted .record-btn,.compact-routines .routine-row.highlighted .routine-sort-handle,.compact-routines .routine-row.highlighted .routine-sort-keys button{color:var(--hl-fg)}
+.compact-routines .routine-row.highlighted .record-btn.checked{background:color-mix(in srgb,var(--hl-bg) 88%,var(--hl-fg));color:var(--hl-fg);font-weight:900}
+.compact-routines .routine-row.highlighted .routine-slot,.compact-routines .routine-row.highlighted .record-btn,.compact-routines .routine-row.highlighted .routine-sort-handle,.compact-routines .routine-row.highlighted .routine-sort-keys{border-color:color-mix(in srgb,var(--hl-fg) 13%,var(--hl-bg))}
+@media(max-width:720px){.emoji-results{grid-template-columns:repeat(7,minmax(0,1fr));max-height:45dvh}.emoji-result{font-size:1.6rem}.hl-color{width:30px;height:30px}.hl-swatches{gap:4px}}
+@media(max-width:360px){.emoji-results{grid-template-columns:repeat(6,minmax(0,1fr))}.hl-color{width:26px;height:26px}.hl-choice small{font-size:.63rem}}
+
+/* Compact matrix inherits the selected app theme. */
+
+html.board-view .site-header{display:none}
+html.board-view .wrap{padding:12px 14px 86px;max-width:1100px}
+.board-view .heading{margin:0 0 12px;min-height:35px}
+.board-view .heading h1{font-size:1.35rem}
+.board-view .heading button{min-height:33px;padding:5px 10px;font-size:.78rem}
+.board-view .board{height:calc(100dvh - 145px);min-height:340px;gap:10px;grid-template-rows:repeat(2,minmax(150px,1fr))}
+.board-view .quad{border:1px solid #e4e8e5;border-radius:12px;background:#fcfdfc;box-shadow:none}
+.board-view .quad-head{min-height:39px;padding:9px 9px 6px;border-bottom:0;gap:5px;color:color-mix(in srgb,var(--q) 82%,#26332b)}
+.board-view .qicon{min-width:21px;height:21px;border-radius:50%;font-size:.78rem}
+.board-view .qtitle{font-size:.84rem;font-weight:700}
+.board-view .qcount{font-size:.68rem}
+.board-view .qedit{display:none}
+.board-view .q-list{padding:1px 7px 7px}
+.board-view .task-row{background:transparent;border:0;border-radius:6px;padding:5px 2px;margin:0;gap:5px;min-height:32px;align-items:start}
+.board-view .task-row:hover{background:#eff4ef}
+.board-view .task-title{font-weight:500;font-size:.85rem;padding:2px 0;line-height:1.4}
+.board-view .task-title .tiny{margin-top:1px}
+.board-view .task-row .check{border-color:color-mix(in srgb,var(--q) 65%,#9da59e);width:16px;height:16px;margin-top:4px;border-radius:4px}
+.board-view .handle{min-width:22px;min-height:26px;padding:3px 1px;font-size:.98rem;color:#919b93}
+.board-view .task-row.drop-active{background:var(--soft)}
+#sheetDialog.task-detail{max-height:89dvh}
+#sheetDialog.task-detail::backdrop{background:#18231d66;backdrop-filter:none}
+.task-detail .sheet{padding:15px 18px 16px}
+.task-detail .sheet-grip{margin-bottom:9px}
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:36px;margin:0 0 5px}
+.task-context{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:.9rem;font-weight:650}
+.task-top .check{margin:0}
+.task-context-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-top-actions{display:flex;align-items:center;gap:5px}
+.task-top-actions button{min-width:36px;height:36px;border:0;border-radius:8px;font-size:1.3rem}
+.task-top-actions button:hover{background:var(--soft)}
+.task-flag{color:var(--flag);font-size:1.65rem!important;line-height:1}
+.task-flag svg{width:23px;height:23px;display:block;margin:auto}
+.task-compact-panel{background:#f6f8f6;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;padding:3px 6px}
+.task-compact-panel button{display:flex;align-items:center;text-align:left;width:100%;gap:7px;padding:9px 7px;border-radius:6px;font-size:.84rem}
+.task-compact-panel button:hover,.task-compact-panel button[aria-pressed=true]{background:#e8f2ea}
+.task-compact-panel .flag-dot{color:var(--choice);font-size:1.12rem}
+.task-compact-panel .picked{margin-left:auto;color:var(--accent)}
+.task-meta-line{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);min-height:34px;margin:0 0 5px;color:var(--muted)}
+.task-meta-line .date-wrap{position:relative;display:flex;align-items:center;gap:4px;flex:none;width:132px}
+.task-meta-line input[type=date]{width:100%;min-height:30px;padding:3px 0;border:0;background:transparent;font-size:.79rem}
+.task-meta-line input[name=caution]{min-height:30px;padding:4px 0;flex:1;border:0;background:transparent;font-size:.82rem}
+.task-detail input.task-main-title{display:block;width:100%;border:0;border-radius:0;background:transparent;font-weight:750;font-size:1.21rem;min-height:36px;padding:4px 0}
+.task-detail textarea.task-description{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;min-height:32px;height:32px;max-height:180px;resize:vertical;line-height:20px;font-size:.88rem;background:transparent}
+.task-detail #sublist{min-height:2px}
+.task-detail .subrow{padding:3px 0;gap:6px;min-height:39px}
+.task-detail .subrow input[type=text]{background:transparent;border:0;border-radius:0;min-height:32px;padding:5px 2px;font-size:.88rem}
+.task-detail .subrow .check{margin-top:0;width:17px;height:17px;border-color:#b0b9b2}
+.task-detail .subrow .handle{font-size:1.14rem;color:#a0aaa3;min-width:30px;min-height:34px;touch-action:none}
+.task-detail .subrow .remove{font-size:.92rem;color:#929b94;min-width:20px;padding:4px 1px}
+.task-detail .sub-add-line{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line)}
+.task-detail .sub-add-line input{border:0;background:transparent;min-height:33px;padding:5px 0;font-size:.85rem}
+.task-detail .sub-add-line button{font-size:1.2rem;min-width:34px;color:var(--accent)}
+.task-detail .sheet-actions{padding-top:10px;margin:0;gap:7px}
+.task-detail .sheet-actions .btn{min-height:34px;padding:6px 12px}
+#sheetDialog .drag-ghost{background:white;color:#29312e;z-index:9999}
+@media(max-width:720px){html.board-view .wrap{padding:8px 7px 74px}.board-view .board{height:calc(100dvh - 126px);gap:7px}.board-view .heading{margin:0 3px 8px}.board-view .heading h1{font-size:1.16rem}.board-view .quad-head{padding:7px 5px 5px;gap:4px}.board-view .qtitle{font-size:.75rem}.board-view .q-list{padding:0 5px 5px}.board-view .task-title{font-size:.79rem}.board-view .task-row{gap:4px}.board-view .handle{min-width:18px}.task-detail .sheet{padding:11px 14px 13px}}
+
+/* Immediate task editing: small date row, purple checklist progress. */
+.task-detail .task-top-actions button[data-act=close]{font-size:1.12rem;color:var(--muted)}
+.task-detail .task-meta-line{gap:4px;margin-bottom:4px;min-height:33px}
+.task-detail .task-meta-line .date-wrap{width:auto;min-width:0;flex:0 1 152px}
+.task-detail .task-meta-line input[type=date]{min-height:32px;font-size:.85rem}
+.task-date-trigger{display:grid;place-items:center;min-width:30px;height:32px;border-radius:7px;color:var(--muted);font-size:1rem}
+.task-date-trigger:hover,.task-date-trigger[aria-expanded=true]{background:var(--soft);color:#7550af}
+.task-date-calendar{border:1px solid var(--line);border-radius:10px;padding:9px;margin:4px 0 8px;background:#fff}
+.task-date-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.task-date-head strong{font-size:.9rem}
+.task-date-head button{height:32px;min-width:34px;border-radius:6px;font-size:1.05rem}
+.task-date-head button:hover,.task-date-grid button:hover{background:#f1eaf9}
+.task-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.task-date-grid .date-dow{padding:4px 0;font-size:.74rem;color:var(--muted)}
+.task-date-grid button{min-height:34px;border-radius:7px;font-size:.84rem}
+.task-date-grid button.today{color:#7451a7;font-weight:750;outline:1px solid #d7c7eb}
+.task-date-grid button.picked{color:#fff;background:#7550af;font-weight:750;outline:0}
+.task-date-tools{display:flex;justify-content:space-between;margin-top:7px;border-top:1px solid var(--line);padding-top:4px}
+.task-date-tools button{font-size:.8rem;color:#7550af;min-height:32px}
+.task-progress{display:flex;align-items:center;gap:7px;margin:7px 0 4px;min-height:17px}
+.task-progress[hidden]{display:none}
+.task-progress-track{flex:1;height:13px;background:#eee8f7;border-radius:5px;overflow:hidden}
+.task-progress-fill{display:block;height:100%;width:0;background:#8056ba;border-radius:5px;transition:width .16s ease}
+.task-progress-value{color:#67419d;min-width:36px;text-align:right;font-size:.74rem;font-weight:750;font-variant-numeric:tabular-nums}
+.task-save-error{margin:7px 0 0;padding:6px 8px;border-radius:6px;background:#fff0ec;color:#a22a22;font-size:.76rem}
+.task-detail .sub-add-line{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.task-progress-fill{transition:none}}
+
+/* Whole-app theme: all tabs and all dialogs follow the same preference. */
+html.settings-view .wrap{max-width:1100px;padding-top:16px}
+html.settings-view .heading{margin-bottom:14px}
+html.settings-view .heading h1{font-size:1.45rem}
+html.settings-view .setting-panel{border-radius:12px;box-shadow:none}
+html.settings-view .settings-heading{font-size:.9rem}
+html.settings-view .setting-row{min-height:43px;padding:9px 0}
+html.settings-view .account-box{border:1px solid var(--line)}
+html.settings-view .settings-layout{gap:12px}
+html.settings-view .site-header{height:52px}
+@media(max-width:720px){html.settings-view .wrap{padding:10px 10px 96px}html.settings-view .site-header{height:48px}.settings-view .setting-panel{padding:13px 14px}.settings-view .setting-row select{max-width:51%}}
+.dark .streak-chip{background:#473821;color:#f4c67e}
+.dark .week-day .week-num{background:var(--soft);color:var(--text)}
+.dark .week-day.complete .week-num{background:#19734f;color:#fff}
+.dark .week-day.partial .week-num{background:#345f40;color:#b7edc7}
+.dark .week-day.miss .week-num{background:#303c34;color:#a3afa5}
+.dark .week-day.sel{background:#233c2d;border-color:#648e73}
+.dark .week-day.sel .day-of-week{color:var(--accent)}
+.dark .compact-routines .routine-row:not(.highlighted) .record-btn{color:var(--muted)}
+.dark .compact-routines .routine-row:not(.highlighted) .record-btn.checked{background:var(--accent2);color:var(--accent)}
+.dark.board-view .quad{border-color:var(--line);background:var(--panel)}
+.dark.board-view .quad-head{color:color-mix(in srgb,var(--q) 65%,#edf6ef)}
+.dark.board-view .qicon{color:color-mix(in srgb,var(--q) 70%,#edf6ef)}
+.dark.board-view .task-row:hover{background:var(--soft)}
+.dark.board-view .handle{color:var(--muted)}
+.dark #sheetDialog.task-detail::backdrop{background:#0009}
+.dark .task-compact-panel,.dark .task-date-calendar{background:var(--soft)}
+.dark .task-compact-panel button:hover,.dark .task-compact-panel button[aria-pressed=true]{background:var(--accent2)}
+.dark .task-flag{color:color-mix(in srgb,var(--flag) 75%,#f1f2ef)}
+.dark .task-compact-panel .flag-dot{color:color-mix(in srgb,var(--choice) 75%,#f1f2ef)}
+.dark .task-detail .subrow .check{border-color:var(--muted)}
+.dark .task-detail .subrow .check:checked{border-color:#19734f}
+.dark #sheetDialog .drag-ghost{background:var(--panel);color:var(--text)}
+.dark .task-date-trigger:hover,.dark .task-date-trigger[aria-expanded=true],.dark .task-date-tools button{color:#d2b9fb}
+.dark .task-date-head button:hover,.dark .task-date-grid button:hover{background:#514268}
+.dark .task-date-grid button.today{color:#dfcaff;outline-color:#8d70b5}
+.dark .task-date-grid button.picked{background:#7550af;color:#fff}
+.dark .task-progress-track{background:#40374b}
+.dark .task-progress-fill{background:#b494e4}
+.dark .task-progress-value{color:#d8bef9}
+.dark .task-save-error{background:#4a2927;color:#ffc1b9}
+.dark .notice.warn{background:#493a24;color:#ffe0a9}
+</style>
+<link rel="manifest" href="manifest.webmanifest"></head>
+<body>
+<header class="site-header"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Do 4 Daily</div><button class="status" id="saveStatus" data-act="storage-info"><span class="status-dot"></span><span id="saveText">로컬 저장 연결 중</span></button></header>
+<main class="wrap" id="main"><p>로딩 중…</p></main>
+<button disabled class="fab" id="fab" data-act="add" aria-label="새 항목 추가">＋</button>
+<nav class="nav" aria-label="하단 탭"><div class="nav-inner"><button data-tab="routine"><span class="nav-icon">▦</span>마이루틴</button><button data-tab="personal" aria-label="아이젠하워 본인"><span class="nav-icon">⊞</span>본인</button><button data-tab="family" aria-label="아이젠하워 가족/친구"><span class="nav-icon">♧</span>가족/친구</button><button data-tab="settings"><span class="nav-icon">⚙</span>설정</button></div></nav>
+<dialog id="sheetDialog" aria-label="편집 창"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="emojiDialog" aria-label="이모티콘 선택"><div class="sheet" id="emojiSheet"></div></dialog>
+<div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button id="undoBtn" hidden>실행 취소</button></div>
+<script>
+'use strict';
+/* Data model, persistent repository and user interface are separated for later Drive adapter. */
+const APP='Do 4 Daily',VERSION='0.1',SCHEMA=1;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+const copy=o=>JSON.parse(JSON.stringify(o));
+const now=()=>new Date().toISOString(); const pad=n=>String(n).padStart(2,'0');
+const dateKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dateObj=k=>{let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDay=(k,n)=>{let d=dateObj(k);d.setDate(d.getDate()+n);return dateKey(d)};
+const dateLabel=k=>{let d=dateObj(k);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+['일','월','화','수','목','금','토'][d.getDay()]+'요일'};
+const dateValid=k=>typeof k==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&dateKey(dateObj(k))===k;
+const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+const PALETTE=['#d34c48','#d49b24','#4783cf','#29966b','#8658c9','#d576a4','#e37a3b','#209da5','#637786','#626262'];
+const ICONS=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','⭐','🎯','💎','❤️','🔥','📌','🌱','💼','📚','🏠','💡','☀️','✅','💪','💧','🌙','🎧','✍️','🚀','🗂️'];
+const HIGHLIGHTS=[['노랑','#fff3a7'],['분홍','#ffd3e2'],['주황','#ffe0bd'],['초록','#d8f3be'],['하늘색','#cceefa'],['회색','#e2e5e8'],['보라색','#e8d8fa']];
+const DEFAULT_HIGHLIGHT=HIGHLIGHTS[0][1];
+function highlightColor(v){return typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():DEFAULT_HIGHLIGHT}
+function contrastColor(v){let h=highlightColor(v),rgb=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);let l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return l>.179?'#182821':'#ffffff'}
+function hlStyle(v){let c=highlightColor(v);return '--hl-bg:'+c+';--hl-fg:'+contrastColor(c)}
+const EMOJI_GROUPS=[
+ ['표정',`😀|웃음 행복 얼굴 smile happy
+😃|미소 기쁨 웃다 grin
+😄|웃음 신남 기쁨 smile
+😁|활짝 치아 웃음 grin
+😆|폭소 즐거움 웃음 laugh
+😂|눈물 웃음 재미 joy laugh
+🤣|폭소 웃음 rolling laugh
+🙂|미소 얼굴 smile
+🙃|거꾸로 장난 upside down
+😉|윙크 wink
+😊|행복 수줍 미소 happy
+😇|천사 착함 halo angel
+🥰|사랑 행복 하트 love
+😍|하트 눈 사랑 heart eyes
+🤩|별눈 감탄 신남 star
+😘|키스 사랑 kiss
+😋|맛있다 음식 yum
+😛|메롱 혀 tongue
+🤪|장난 익살 crazy
+😎|선글라스 멋 cool
+🤓|안경 공부 nerd
+🧐|관찰 생각 조사 monocle
+🤔|생각 고민 thinking
+🤫|쉿 조용 quiet
+😴|수면 잠 취침 sleep
+🥱|하품 피곤 기상 yawn
+😌|편안 안정 명상 calm
+😐|무표정 neutral
+😮|놀람 surprise
+🥳|축하 파티 party
+😭|울음 슬픔 cry
+😡|화남 anger
+😱|공포 놀람 scream
+🤗|포옹 환영 hug
+🫡|경례 존중 salute
+😷|마스크 건강 mask
+🤒|아픔 체온 감기 sick
+🤯|놀람 아이디어 mind blown`],
+ ['사람·운동',`💪|운동 헬스 근력 체력 팔 exercise workout muscle gym
+🏃|달리기 러닝 운동 조깅 run running jog
+🚶|걷기 산책 걸음 walk hiking
+🧘|요가 명상 스트레칭 yoga meditation
+🏋️|웨이트 운동 역기 헬스 weight lifting gym
+🤸|체조 스트레칭 운동 gymnastics
+🚴|자전거 운동 cycling bike
+🏊|수영 운동 swim
+🤾|운동 핸드볼 handball
+⛹️|농구 운동 basketball
+🧗|클라이밍 등산 운동 climb
+🥊|복싱 운동 boxing
+⚽|축구 운동 soccer
+🏀|농구 운동 basketball
+🎾|테니스 운동 tennis
+🏸|배드민턴 운동 badminton
+🏓|탁구 운동 table tennis
+⛳|골프 운동 golf
+🎳|볼링 운동 bowling
+🥋|태권도 유도 무술 운동 martial arts
+🏆|트로피 성공 성취 목표 trophy
+🥇|금메달 달성 메달 medal
+🧑‍💻|코딩 컴퓨터 개발 공부 programmer coding
+🧑‍🎓|학생 공부 교육 졸업 study graduate
+🧑‍🏫|선생님 강의 교육 teacher
+🧑‍🍳|요리 음식 요리사 cook
+👩‍🔬|연구 과학 실험 scientist
+👨‍🎨|미술 창작 아트 artist
+👩‍💼|업무 회사 직장 office
+👨‍👩‍👧|가족 부모 친구 family
+👫|친구 가족 커플 couple
+🤝|협업 약속 친구 handshake
+🙏|기도 감사 명상 pray
+👍|좋아요 성공 완료 ok
+👏|박수 축하 clap
+✍️|쓰기 기록 일기 공부 write handwriting
+🫶|사랑 하트 애정 heart hands
+🦷|양치 치과 치아 teeth
+🧠|뇌 학습 공부 기억 brain
+👀|눈 보기 관찰 eye
+👂|귀 듣기 청취 ear
+🦴|뼈 건강 bone`],
+ ['일상·건강',`☀️|기상 아침 해 햇빛 선크림 sun morning wake up
+🌅|기상 일출 아침 sunrise
+🌙|취침 수면 밤 달 moon sleep
+⏰|기상 알람 시계 시간 alarm wake up
+🕰️|시계 타임스탬프 시간 clock
+⌚|시계 운동 시간 watch
+🛏️|침대 취침 수면 sleep bed
+💤|수면 잠 취침 sleep
+🚿|샤워 씻기 shower
+🛁|목욕 씻기 bath
+🪥|양치 이 닦기 toothbrush
+🧴|선크림 로션 피부 스킨케어 lotion sunscreen
+🧼|비누 세수 손씻기 soap
+🪮|빗 머리 hair
+💊|영양제 약 비타민 건강 pill vitamin medicine
+🩺|건강 병원 검진 stethoscope
+🩹|밴드 치료 건강 bandage
+🧻|휴지 화장실 tissue
+🧹|청소 정리 집 broom cleaning
+🧺|빨래 세탁 laundry
+🧽|설거지 청소 sponge
+🪴|화분 식물 물주기 plant
+💧|물 물마시기 수분 water drink
+🚰|수돗물 물마시기 water tap
+🥛|우유 음료 milk
+☕|커피 카페 차 coffee cafe
+🍵|녹차 차 tea
+🧋|버블티 음료 bubble tea
+🥤|음료 물 음료수 drink
+🍎|사과 과일 건강 apple
+🍌|바나나 과일 banana
+🥗|샐러드 식사 채소 salad
+🥦|브로콜리 채소 식사 broccoli
+🍚|밥 식사 아침 점심 저녁 rice
+🍱|도시락 식사 lunch
+🍳|아침 계란 요리 egg
+🍞|빵 토스트 아침 bread
+🍽️|밥 식사 저녁 음식 meal
+🥣|시리얼 국 아침 bowl
+🍲|국 요리 식사 soup
+🛒|쇼핑 장보기 마트 grocery
+🎒|가방 외출 출근 backpack
+🏠|집 귀가 가족 home
+🚪|문 출입 door
+🧘‍♀️|명상 요가 휴식 meditation
+🧘‍♂️|명상 요가 휴식 meditation`],
+ ['학습·업무',`📚|책 독서 읽기 학습 공부 book reading study
+📖|책 독서 읽기 공부 book reading
+📕|책 독서 도서 book
+📘|책 교재 학습 book
+📙|책 독서 도서 book
+📗|책 독서 교재 book
+📝|메모 기록 일기 공부 note writing
+📓|노트 일기 공부 notebook
+📔|다이어리 일기 diary
+📒|노트 장부 가계부 ledger
+✏️|연필 공부 쓰기 pencil
+🖊️|펜 필기 일기 writing pen
+🖍️|그림 형광펜 색칠 crayon
+📌|중요 메모 핀 pin
+📍|위치 장소 pin
+📅|달력 일정 루틴 calendar
+🗓️|달력 일정 calendar
+✅|완료 체크 성공 달성 done check
+☑️|체크 완료 checklist
+🎯|목표 집중 계획 target
+💡|아이디어 생각 기획 idea
+🔍|검색 조사 공부 search research
+🔎|검색 찾기 조사 search
+💻|노트북 컴퓨터 업무 코딩 laptop coding
+🖥️|컴퓨터 모니터 업무 desktop monitor
+⌨️|키보드 타자 코딩 keyboard
+🖱️|마우스 컴퓨터 mouse
+📱|스마트폰 전화 앱 phone
+📞|전화 연락 phone
+💬|대화 메시지 연락 chat
+📧|이메일 메일 업무 email
+📊|통계 분석 차트 그래프 chart
+📈|성장 통계 그래프 chart growth
+📉|감소 통계 그래프 decline
+📁|폴더 파일 정리 folder
+🗂️|파일 자료 관리 archive
+💼|업무 일 회사 출근 briefcase
+🧾|영수증 가계부 지출 receipt
+💰|돈 저축 재정 money
+💳|카드 결제 신용 credit card
+🧮|계산 수학 가계부 calculator
+🧪|실험 연구 과학 test tube
+🔬|현미경 연구 과학 microscope
+🧩|퍼즐 문제 해결 학습 puzzle
+🎓|공부 졸업 학습 교육 학사모 graduate
+🌐|인터넷 웹 검색 web globe
+🤖|AI 인공지능 로봇 자동화 robot ai
+⚙️|설정 기술 자동화 gear
+🛠️|정비 수리 작업 도구 tools
+🔧|수리 렌치 정비 wrench
+🔌|전원 연결 전기 plug
+🔋|배터리 충전 battery
+📽️|프로젝터 영상 미디어 상영 projector
+🎥|영상 카메라 촬영 미디어 video camera
+📷|사진 카메라 촬영 photo camera
+🎬|영화 영상 편집 clip movie
+🎧|강의 듣기 음악 청취 헤드폰 headphone lecture
+🎙️|마이크 음성 강의 녹음 microphone
+🎨|디자인 미술 색상 그림 art design
+🖼️|전시 그림 이미지 사진 exhibition picture`],
+ ['자연·여행',`🌱|식물 새싹 성장 가드닝 plant seedling
+🌿|식물 나뭇잎 초록 herb
+🍀|행운 초록 클로버 clover luck
+🌵|선인장 식물 cactus
+🌴|나무 야자수 여행 palm
+🌳|나무 숲 산책 tree
+🌲|숲 나무 산 tree
+🌷|꽃 튤립 flower
+🌻|꽃 해바라기 sun
+🌸|꽃 벚꽃 cherry blossom
+🌹|장미 꽃 사랑 rose
+🐶|강아지 반려견 산책 dog
+🐱|고양이 반려묘 cat
+🐦|새 조류 bird
+🦋|나비 자연 butterfly
+🐝|벌 곤충 bee
+🌈|무지개 rainbow
+⛅|날씨 구름 해 weather
+☁️|구름 날씨 cloud
+🌧️|비 날씨 우산 rain
+☔|우산 비 rain umbrella
+❄️|눈 겨울 snow
+⛰️|산 등산 여행 mountain
+🏕️|캠핑 여행 camping
+🏖️|바다 해변 여행 beach
+🌊|바다 파도 water wave
+🚗|자동차 운전 출근 car
+🚌|버스 출퇴근 대중교통 bus
+🚇|지하철 출퇴근 subway
+🚆|기차 여행 train
+✈️|비행기 여행 출장 air plane
+🚢|배 선박 항해 여행 ship
+⛵|돛단배 출항 바다 sail boat
+🚀|로켓 도전 성장 rocket
+🗺️|지도 여행 map
+🧳|여행 가방 출장 luggage
+🏨|호텔 여행 hotel
+🏛️|박물관 전시관 museum
+🏙️|도시 여행 city`],
+ ['취미·기호',`🎵|음악 노래 music
+🎶|음악 노래 music
+🎹|피아노 악기 연주 piano
+🎸|기타 악기 연주 guitar
+🎻|바이올린 악기 violin
+🥁|드럼 악기 drum
+🎮|게임 취미 game
+🎲|주사위 게임 dice
+♟️|체스 게임 chess
+🧵|바느질 손작업 취미 sewing
+🧶|뜨개질 취미 knitting
+🎁|선물 생일 기념 gift
+🎂|케이크 생일 축하 cake
+🎈|풍선 축하 balloon
+❤️|빨강 하트 사랑 heart
+🧡|주황 하트 사랑 heart
+💛|노랑 하트 사랑 heart
+💚|초록 하트 건강 heart
+💙|파랑 하트 사랑 heart
+💜|보라 하트 사랑 heart
+🤍|하얀 하트 사랑 heart
+⭐|별 중요 목표 star
+✨|반짝임 아이디어 별 shine
+🔥|불 연속달성 열정 fire streak
+🔔|알림 벨 bell notification
+🔕|알림 끄기 silent
+🔒|잠금 보안 lock
+🔓|열기 잠금 해제 unlock
+🎉|축하 달성 파티 celebrate
+💎|보석 소중한 가치 gem
+⚡|전기 에너지 빠른 lightning
+☑️|완료 체크 체크리스트
+❗|중요 긴급 주의 exclamation
+❓|질문 궁금 question
+♻️|재활용 환경 반복 recycle
+🔄|반복 루틴 동기화 repeat sync
+🟢|초록 원 green
+🔴|빨강 원 red
+🟡|노랑 원 yellow
+🔵|파랑 원 blue
+🟣|보라 원 purple
+📣|공지 홍보 메시지 megaphone
+🔖|북마크 기록 bookmark`]
+];
+const EMOJI_CATALOG=EMOJI_GROUPS.flatMap(([category,body])=>body.trim().split('\n').map(row=>{const [icon,keywords]=row.split('|');return {icon,keywords,category}}));
+function searchEmojis(query='',category='전체'){let words=String(query).trim().toLowerCase().split(/\s+/).filter(Boolean),seen=new Set();return EMOJI_CATALOG.filter(e=>(category==='전체'||e.category===category)&&words.every(w=>(e.icon+' '+e.category+' '+e.keywords).toLowerCase().includes(w))).filter(e=>{if(seen.has(e.icon))return false;seen.add(e.icon);return true})}
+const defaults={syncInterval:5,autoBackup:true,retention:7,theme:'light',font:'normal',start:'last',lastTab:'routine',weekStart:'mon',completed:'hide',dayCutoff:'00:00'};
+const boardTitles={personal:'아이젠하워 (본인)',family:'아이젠하워 (가족/친구)'};
+const quadDefaults=()=>['중요하고 급한 일','중요하지만 급하지 않은 일','중요하지 않지만 급한 일','Inbox'].map((title,i)=>({id:i+1,title,color:PALETTE[i],icon:ICONS[i]}));
+function fresh(){return {schemaVersion:SCHEMA,revision:0,deviceId:uid(),settings:{...defaults},boards:{personal:quadDefaults(),family:quadDefaults()},tasks:[],routines:[],logs:[],updatedAt:null,exampleLoaded:false}}
+function logicalToday(){let d=new Date(),[h,m]=state.settings.dayCutoff.split(':').map(Number);d.setMinutes(d.getMinutes()-h*60-m);return dateKey(d)}
+function weekStart(k){let d=dateObj(k),s=state.settings.weekStart==='mon'?1:0;return addDay(k,-((d.getDay()-s+7)%7))}
+function weekEnd(k){return addDay(weekStart(k),6)}
+function makeTask(title,board='personal',quad=4,rank=0,example=false){return {id:uid(),board,quad,rank,title,description:'',done:false,subtasks:[],due:'',caution:'',archivedAt:null,deletedAt:null,createdAt:now(),updatedAt:now(),example}}
+function routineConfig(o={}){return {title:o.title||'',icon:o.icon||'🌱',repeat:o.repeat||'daily',weekdays:o.weekdays||[1,3,5],weeklyTarget:o.weeklyTarget||2,mode:o.mode||'check',unit:o.unit||'',target:o.target??1,count:o.count||1,slot:o.slot||'하루 전체',tag:o.tag||'',highlight:!!o.highlight,highlightColor:highlightColor(o.highlightColor),importance:o.importance||'normal',alarm:!!o.alarm,alarmTime:o.alarmTime||'08:00',start:o.start||logicalToday()}}
+function makeRoutine(c,example=false){return {id:uid(),status:'active',endedOn:null,deletedAt:null,archivedOn:null,inactiveRanges:[],createdAt:now(),versions:[{...c,effective:c.start,versionId:uid()}],example}}
+function configAt(r,k){return [...r.versions].sort((a,b)=>b.effective.localeCompare(a.effective)).find(v=>v.effective<=k)||null}
+function currentConfig(r){return configAt(r,logicalToday())||r.versions[r.versions.length-1]}
+const activeTasks=(board,quad)=>state.tasks.filter(t=>t.board===board&&t.quad===quad&&!t.deletedAt&&!t.archivedAt).sort((a,b)=>a.rank-b.rank||a.id.localeCompare(b.id));
+function visibleTasks(board,quad){let a=activeTasks(board,quad);return state.settings.completed==='hide'?a.filter(t=>!t.done):state.settings.completed==='bottom'?[...a.filter(t=>!t.done),...a.filter(t=>t.done)]:a}
+function reRank(a){a.forEach((t,i)=>{t.rank=(i+1)*1024;t.updatedAt=now()})}
+function logsFor(id,k){return state.logs.filter(l=>l.routineId===id&&l.date===k&&!l.deletedAt)}
+function cfgScheduled(r,k){const c=configAt(r,k);if(!c||k<c.start||r.deletedAt||r.endedOn&&k>=r.endedOn||r.archivedOn&&k>=r.archivedOn||(r.inactiveRanges||[]).some(x=>k>=x.start&&k<x.end))return null;let wd=dateObj(k).getDay();if(c.repeat==='days'&&!c.weekdays.includes(wd)||c.repeat==='weekdays'&&(wd===0||wd===6)||c.repeat==='weekends'&&wd!==0&&wd!==6)return null;return c}
+function metric(r,k,c){let logs=logsFor(r.id,k).filter(l=>l.mode===c.mode&&(c.mode!=='number'||l.unit===c.unit));let total=c.mode==='number'?logs.reduce((s,l)=>s+l.quantity,0):logs.length;let goal=c.mode==='number'?c.target:c.mode==='check'?c.count:1;return {logs,total,goal,done:logs.length>0&&(c.mode==='number'?total>=goal:total>=goal)}}
+function daily(k){let list=state.routines.map(r=>({r,c:cfgScheduled(r,k)})).filter(x=>x.c&&x.c.repeat!=='weekly');let done=list.filter(({r,c})=>metric(r,k,c).done).length;const partial=list.some(({r,c})=>metric(r,k,c).logs.length>0);return {total:list.length,done,status:k>logicalToday()||!list.length?'':done===list.length?'complete':partial?'partial':k<logicalToday()?'miss':''}}
+function weeklyCount(r,k){let first=weekStart(k),n=0;for(let i=0;i<7;i++){let day=addDay(first,i),c=cfgScheduled(r,day);if(c&&c.repeat==='weekly'&&metric(r,day,c).done)n++}return n}
+function routineLabel(c){return c.repeat==='daily'?'매일':c.repeat==='weekly'?'주 '+c.weeklyTarget+'회':c.repeat==='weekdays'?'평일':c.repeat==='weekends'?'주말':c.weekdays.map(x=>['일','월','화','수','목','금','토'][x]).join('·')}
+function localTime(iso){let d=new Date(iso);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function addLog(r,c,k,quantity=1,iso=now()){state.logs.push({id:uid(),routineId:r.id,date:k,mode:c.mode,quantity,unit:c.unit,recordedAt:iso,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,versionId:c.versionId,deletedAt:null})}
+const Repo={
+ db:null,async open(){return new Promise((res,rej)=>{let req=indexedDB.open('Do4DailyLocal',1);req.onupgradeneeded=()=>{req.result.createObjectStore('main');req.result.createObjectStore('backups',{keyPath:'id'})};req.onsuccess=()=>{this.db=req.result;res()};req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('다른 탭의 저장소 연결을 닫아 주세요.'))})},
+ async load(){return new Promise((res,rej)=>{let tx=this.db.transaction('main'),r=tx.objectStore('main').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async write(value,expected,backup=null){return new Promise((res,rej)=>{let tx=this.db.transaction(['main','backups'],'readwrite'),s=tx.objectStore('main'),r=s.get('state');let conflict=false;r.onsuccess=()=>{if((r.result?.revision??0)!==expected){conflict=true;tx.abort();return}s.put(value,'state');if(backup)tx.objectStore('backups').put(backup)};tx.oncomplete=()=>res();tx.onabort=()=>rej(Error(conflict?'다른 탭에서 데이터가 변경되었습니다. 내보내기 후 새로고침해 주세요.':'IndexedDB 저장 실패'));tx.onerror=()=>{} })},
+ async backups(){return new Promise((res,rej)=>{let r=this.db.transaction('backups').objectStore('backups').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async putBackup(b){return new Promise((res,rej)=>{let tx=this.db.transaction('backups','readwrite');tx.objectStore('backups').put(b);tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>{} })},
+ async prune(days){let cutoff=addDay(logicalToday(),1-days);let a=await this.backups();return new Promise((res,rej)=>{let tx=this.db.transaction('backups','readwrite');a.filter(b=>b.kind==='auto'&&b.date<cutoff).forEach(b=>tx.objectStore('backups').delete(b.id));tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>{} }) }
+};
+let state=fresh(),tab='routine',selected='',calendarMode='week',routineSorting=false,monthCursor='',weekSwipe=null,ignoreWeekClickUntil=0,undo=null,toastTimer,saveChain=Promise.resolve(),persistedRevision=0,storageReady=false,blocked=false,backupBusy=false,savingCount=0,taskDraft=null,drag=null;
+function status(t,bad=false){$('#saveText').textContent=t;$('#saveStatus').classList.toggle('bad',bad);let el=$('#taskSaveError');if(el){el.hidden=!bad;if(bad)el.textContent=t+' · 설정에서 JSON 백업을 내보내세요.'}}
+function notify(msg,canUndo=false){clearTimeout(toastTimer);$('#toastText').textContent=msg;$('#undoBtn').hidden=!canUndo;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,canUndo?7500:4000)}
+function snapshot(kind='manual',value=state){return {id:kind==='auto'?'auto-'+logicalToday():uid(),kind,date:logicalToday(),createdAt:now(),data:copy(value)}}
+async function dailyBackup(){if(!storageReady||blocked||backupBusy||!state.settings.autoBackup)return;backupBusy=true;try{let committed=await Repo.load();if(!committed?.updatedAt)return;let arr=await Repo.backups();if(!arr.some(b=>b.id==='auto-'+logicalToday()))await Repo.putBackup(snapshot('auto',committed));await Repo.prune(state.settings.retention)}catch(e){notify('자동 백업 실패: '+e.message)}finally{backupBusy=false}}
+function enqueue(backup=null){const value=copy(state);savingCount++;status('저장 중…');saveChain=saveChain.then(async()=>{if(!storageReady||blocked)throw Error('저장소를 사용할 수 없습니다.');value.revision=persistedRevision+1;await Repo.write(value,persistedRevision,backup);persistedRevision=value.revision;state.revision=persistedRevision;savingCount--;if(!savingCount){status('기기 저장 완료');await dailyBackup()}}).catch(e=>{savingCount=Math.max(0,savingCount-1);blocked=true;status('저장 실패 · 백업 필요',true);notify(e.message+' · JSON 내보내기를 이용해 주세요.');console.error(e)});return saveChain}
+function mutate(fn,msg='',canUndo=false,backup=null){let previous=copy(state);fn();state.updatedAt=now();undo=canUndo?previous:null;enqueue(backup);render();if(msg)notify(msg,canUndo)}
+$('#undoBtn').onclick=()=>{if(!undo)return;let prev=undo;undo=null;state=prev;enqueue();render();notify('이전 상태로 되돌렸습니다.')};
+function isDarkTheme(theme,systemDark){return theme==='dark'||(theme==='system'&&systemDark)}
+function applyTheme(){let dark=isDarkTheme(state.settings.theme,matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('routine-view',tab==='routine');document.documentElement.classList.toggle('board-view',tab==='personal'||tab==='family');document.documentElement.classList.toggle('settings-view',tab==='settings');document.documentElement.style.setProperty('--fs',({small:'13px',normal:'15px',large:'17px'})[state.settings.font])}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+function render(){applyTheme();let scrolls={};$$('.q-list').forEach(x=>scrolls[x.dataset.quad]=x.scrollTop);$('#main').innerHTML=tab==='routine'?renderRoutine():tab==='settings'?renderSettings():renderBoard(tab);$$('.q-list').forEach(x=>x.scrollTop=scrolls[x.dataset.quad]||0);$$('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#fab').hidden=tab==='settings';$('#fab').style.display=tab==='settings'?'none':'grid';$('#fab').setAttribute('aria-label',tab==='routine'?'새 루틴 추가':'새 할 일 추가')}
+function setTab(k){if(k===tab)return;routineSorting=false;tab=k;state.settings.lastTab=k;enqueue();render();window.scrollTo(0,0)}
+function btn(act,label,extra='',cls='btn'){return '<button class="'+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>'}
+function streakCount(){
+ let today=logicalToday(),k=today,n=0;const starts=state.routines.flatMap(r=>r.versions.map(c=>c.start)).filter(dateValid).sort();if(!starts.length)return 0;
+ if(daily(today).status!=='complete')k=addDay(today,-1);
+ for(let i=0;i<36600&&k>=starts[0];i++,k=addDay(k,-1)){let d=daily(k);if(!d.total)continue;if(d.status!=='complete')break;n++}return n
+}
+function scheduledRoutines(k=selected){return state.routines.map(r=>({r,c:cfgScheduled(r,k)})).filter(x=>x.c)}
+function reorderRoutine(id,target,after=false){let visible=scheduledRoutines().map(x=>x.r.id);let i=visible.indexOf(id);if(i<0||target===id)return;visible.splice(i,1);let j=target?visible.indexOf(target):-1;if(j<0)j=visible.length;else if(after)j++;visible.splice(j,0,id);const pos=new Set(visible),byId=new Map(state.routines.map(r=>[r.id,r]));let cursor=0;state.routines=state.routines.map(r=>pos.has(r.id)?byId.get(visible[cursor++]):r)}
+function renderCalendar(){let d=dateObj(selected),year=d.getFullYear(),month=d.getMonth(),first=weekStart(selected),days=Array.from({length:7},(_,i)=>addDay(first,i)),streak=streakCount();
+ return '<section class="routine-top" aria-label="마이루틴"><div class="routine-toolbar"><button class="month-trigger" data-act="month-picker" aria-label="월간 달력 열기">'+year+'년 '+(month+1)+'월 <span class="chev">⌄</span></button><div class="routine-tools"><button class="streak-chip" data-act="streak-info" aria-label="연속 달성 '+streak+'일">🔥 '+streak+'</button><button class="routine-tool '+(routineSorting?'active':'')+'" data-act="routine-sort-toggle" aria-label="순서 변경 모드" aria-pressed="'+routineSorting+'" title="순서 변경">'+(routineSorting?'✓':'⇅')+'</button><button class="routine-tool" data-act="routine-more" aria-label="마이루틴 메뉴" title="메뉴">⋯</button></div></div><div class="week-strip" id="weekStrip" aria-label="한 주 달력. 좌우로 밀어 주간 이동">'+days.map(k=>{let a=daily(k);return '<button class="week-day '+a.status+(selected===k?' sel':'')+(k===logicalToday()?' today':'')+'" data-act="date" data-date="'+k+'" aria-label="'+dateLabel(k)+' '+a.done+'/'+a.total+' 완료" aria-pressed="'+(selected===k)+'"><span class="day-of-week">'+['일','월','화','수','목','금','토'][dateObj(k).getDay()]+'</span><span class="week-num">'+dateObj(k).getDate()+'</span></button>'}).join('')+'</div></section>'
+}
+function monthPicker(cursor=selected){monthCursor=cursor;let d=dateObj(cursor),y=d.getFullYear(),m=d.getMonth(),start=dateKey(new Date(y,m,1,12)),first=weekStart(start),offset=(dateObj(start).getDay()-(state.settings.weekStart==='mon'?1:0)+7)%7,count=Math.ceil((offset+new Date(y,m+1,0).getDate())/7)*7,wd=state.settings.weekStart==='mon'?['월','화','수','목','금','토','일']:['일','월','화','수','목','금','토'];
+ openSheet('날짜 선택','<div class="bar">'+btn('month-prev','‹','aria-label="이전 달"','iconbtn')+'<strong>'+y+'년 '+(m+1)+'월</strong>'+btn('month-next','›','aria-label="다음 달"','iconbtn')+'</div><div class="daygrid">'+wd.map(w=>'<div class="dow">'+w+'</div>').join('')+Array.from({length:count},(_,i)=>{let k=addDay(first,i),a=daily(k);return '<button class="datecell '+a.status+(k===selected?' sel':'')+(dateObj(k).getMonth()!==m?' outmonth':'')+'" data-act="month-date" data-date="'+k+'" aria-label="'+dateLabel(k)+'"><span class="daynum">'+dateObj(k).getDate()+'</span></button>'}).join('')+'</div><div class="sheet-actions">'+btn('today','오늘로 이동','','btn primary')+'</div>')
+}
+function renderRoutine(){let list=scheduledRoutines();return renderCalendar()+'<section class="compact-routines" id="routineRows" aria-label="'+dateLabel(selected)+' 루틴 목록">'+(list.length?list.map(({r,c},i)=>{let m=metric(r,selected,c),label=c.mode==='number'?(m.logs.length?'<span class="record-value">'+esc(Math.round(m.total*1e6)/1e6+' '+c.unit)+'</span>':'<span class="record-main">＋</span>'):(c.mode==='time'?(m.logs.length?'<span class="record-main">'+esc(c.icon)+'</span><span class="record-value">'+localTime(m.logs.at(-1).recordedAt)+'</span>':'<span class="record-main">◷</span>'):'<span class="record-main">'+(m.done?'✓':m.total?m.total+'/'+m.goal:'○')+'</span>'),meta=c.repeat==='weekly'?'이번 주 '+weeklyCount(r,selected)+'/'+c.weeklyTarget+'일':c.mode==='number'?'목표 '+c.target+' '+c.unit:c.count>1?'목표 '+c.count+'회':c.repeat!=='daily'?routineLabel(c):'',slot=i===0||list[i-1].c.slot!==c.slot?esc(c.slot==='하루 전체'?'':c.slot):'';
+ return '<div class="routine-row '+(routineSorting?'sorting':'')+(c.highlight?' highlighted':'')+'" '+(c.highlight?'style="'+hlStyle(c.highlightColor)+'"':'')+' data-routine="'+esc(r.id)+'">'+(routineSorting?'<button class="handle routine-sort-handle" data-drag="routine" data-id="'+esc(r.id)+'" aria-label="루틴 순서 드래그">⠿</button>':'')+'<div class="routine-slot">'+slot+'</div><button class="routine-name" data-act="routine-menu" data-id="'+esc(r.id)+'"><span class="r-emoji">'+esc(c.icon)+'</span><span style="min-width:0"><span class="r-name">'+esc(c.title)+'</span>'+(meta?'<span class="r-meta">'+esc(meta)+'</span>':'')+'</span></button>'+(routineSorting?'<div class="routine-sort-keys"><button data-act="routine-up" data-id="'+esc(r.id)+'" aria-label="위로 이동" '+(!i?'disabled':'')+'>↑</button><button data-act="routine-down" data-id="'+esc(r.id)+'" aria-label="아래로 이동" '+(i===list.length-1?'disabled':'')+'>↓</button></div>':'<button class="record-btn '+(m.done?'checked':'')+'" data-act="record" data-id="'+esc(r.id)+'" aria-label="'+esc(c.title)+' 기록" '+(selected>logicalToday()?'disabled':'')+'>'+label+'</button>')+'</div>'
+ }).join(''):'<div class="empty"><strong>예정된 루틴이 없어요</strong>＋ 버튼으로 루틴을 추가하세요.</div>'+(!state.exampleLoaded&&!state.routines.length?'<div class="routine-empty-actions">'+btn('examples','예시 데이터 넣기','','btn')+'</div>':''))+'</section>'}
+function renderBoard(board){let tasks=state.tasks.filter(t=>t.board===board&&!t.deletedAt&&!t.archivedAt&&!t.done);return '<div class="heading"><div><h1>'+boardTitles[board]+'</h1></div>'+btn('board-history','완료 기록','data-board="'+board+'"','btn')+'</div><div class="board">'+state.boards[board].map(q=>'<section class="quad" style="--q:'+q.color+'"><button class="quad-head" data-act="quad-edit" data-q="'+q.id+'"><span class="qicon">'+esc(q.icon)+'</span><span class="qtitle">'+esc(q.title)+(q.id===4&&q.title!=='Inbox'?'<span class="inbox-label">Inbox</span>':'')+'</span><span class="qcount">'+visibleTasks(board,q.id).length+'</span><span class="qedit">✎</span></button><div class="q-list" data-board="'+board+'" data-quad="'+q.id+'">'+(visibleTasks(board,q.id).map(t=>'<article class="task-row '+(t.done?'done':'')+'" data-task="'+esc(t.id)+'"><input class="check" type="checkbox" '+(t.done?'checked':'')+' data-act="task-check" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 완료"><button class="task-title" data-act="task-open" data-id="'+esc(t.id)+'">'+esc(t.title)+(t.subtasks.length||t.due?'<span class="tiny">'+(t.subtasks.length?'☑ '+t.subtasks.filter(s=>s.done).length+'/'+t.subtasks.length:'')+(t.due?' · '+esc(t.due.slice(5)):'')+'</span>':'')+'</button><button class="handle" data-drag="task" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 드래그 또는 키보드로 이동" title="드래그하여 이동">⠿</button></article>').join('')||'')+'</div></section>').join('')+'</div>'}
+function options(list,value){return list.map(([k,l])=>'<option value="'+esc(k)+'" '+(String(k)===String(value)?'selected':'')+'>'+esc(l)+'</option>').join('')}
+function sel(key,list){return '<select data-setting="'+key+'">'+options(list,state.settings[key])+'</select>'}
+function setting(label,desc,control){return '<div class="setting-row"><div><div class="s-title">'+label+'</div>'+(desc?'<div class="s-desc">'+desc+'</div>':'')+'</div>'+control+'</div>'}
+function section(title,body){return '<section class="panel setting-panel"><h2 class="settings-heading">'+title+'</h2>'+body+'</section>'}
+function renderSettings(){let s=state.settings;return '<div class="heading"><div><h1>설정</h1><p>데이터 및 사용 환경</p></div><span class="pill">v'+VERSION+' · 로컬 시제품</span></div><div class="settings-layout"><div style="display:grid;gap:16px">'+section('계정 및 동기화','<div class="account-box">Google Drive 미연결 · 이번 버전은 기기 내부에만 저장합니다.</div>'+setting('Google Drive 연결','후속 개발 단계',btn('drive-info','안내'))+setting('자동 동기화 간격','향후 Drive 연결 후 적용',sel('syncInterval',[[5,'5초'],[10,'10초'],[30,'30초'],[60,'60초']]))+setting('마지막 동기화','클라우드 미연결',btn('drive-info','동기화 안내')))+section('백업 및 데이터 관리',setting('자동 백업','앱 실행 중 하루 한 번 로컬 복사본','<input class="switch" type="checkbox" data-setting="autoBackup" aria-label="자동 백업" '+(s.autoBackup?'checked':'')+'>')+setting('백업 보관 기간','자동 백업만 정리',sel('retention',[[7,'7일'],[30,'30일'],[90,'90일']]))+setting('지금 백업하기','IndexedDB에 복사본 생성',btn('backup-now','백업'))+setting('백업 데이터 복원','날짜별 로컬 복사본',btn('backups','열기'))+setting('JSON 데이터 내보내기','전체 데이터 및 설정 다운로드',btn('export','내보내기'))+setting('JSON 데이터 가져오기','복원 전 기존 데이터 별도 백업',btn('import','가져오기'))+setting('CSV 내보내기','루틴 기록과 할 일 각각 다운로드',btn('csv-menu','내보내기')))+section('화면 및 사용 환경',setting('화면 테마','',sel('theme',[['light','화이트'],['dark','다크'],['system','시스템 따르기']]))+setting('글자 크기','',sel('font',[['small','작게'],['normal','보통'],['large','크게']]))+setting('앱 시작 화면','',sel('start',[['last','마지막 화면'],['routine','마이루틴'],['personal','본인'],['family','가족/친구'],['settings','설정']])) )+'</div><div style="display:grid;gap:16px">'+section('마이루틴 설정',setting('일주일 시작 요일','',sel('weekStart',[['mon','월요일'],['sun','일요일']]))+setting('하루 마감 시간','이 시간 이전은 전날의 기록',sel('dayCutoff',Array.from({length:7},(_,i)=>[pad(i)+':00',pad(i)+':00'])))+setting('보관 및 종료된 루틴','과거 기록 유지',btn('routine-history','열기')))+section('아이젠하워 설정',setting('완료 항목 표시','',sel('completed',[['hide','숨기기'],['bottom','하단 표시'],['keep','기존 위치']]))+setting('완료된 할 일 기록','두 보드의 완료 항목',btn('task-history','열기'))+setting('보관된 할 일','보관 항목 복원',btn('task-archive','열기')))+section('앱 정보',setting('버전','Do 4 Daily v0.1', '<span class="tag">시제품</span>')+setting('설치 및 개인정보','로컬 저장 / PWA 안내',btn('about','보기'))+setting('예시 데이터','테스트용 루틴과 할 일',btn(state.exampleLoaded?'clear-examples':'examples',state.exampleLoaded?'예시만 지우기':'예시 넣기'))+setting('전체 데이터 초기화','되돌리기 전 백업 생성',btn('reset','초기화','','btn danger')))+'</div></div>'}
+function openSheet(title,body,compact=false){$('#sheetDialog').classList.toggle('task-detail',compact);$('#sheetDialog').setAttribute('aria-label',title);$('#sheet').innerHTML='<div class="sheet-grip"></div>'+(compact?'':'<div class="sheet-top"><h2>'+title+'</h2>'+btn('close','×','aria-label="닫기"','iconbtn')+'</div>')+body;if(!$('#sheetDialog').open)$('#sheetDialog').showModal();$('#sheetDialog').scrollTop=0}
+function closeSheet(){if(taskDraft&&$('#taskForm'))commitTaskDraft();if($('#sheetDialog').open)$('#sheetDialog').close();taskDraft=null}
+$('#sheetDialog').addEventListener('click',e=>{if(e.target===$('#sheetDialog')){let r=$('#sheetDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet()}});
+$('#sheetDialog').addEventListener('cancel',()=>{if(taskDraft&&$('#taskForm'))commitTaskDraft()});
+$('#sheetDialog').addEventListener('close',()=>{taskDraft=null});
+function field(label,body){let id='field-'+uid();let tagged=body.replace(/<(input|select|textarea)(?=[ >])/, '<$1 id="'+id+'"');return '<div class="field"><label for="'+id+'">'+label+'</label>'+tagged+'</div>'}
+function inp(name,val,extra='',type='text'){return '<input type="'+type+'" name="'+name+'" value="'+esc(val)+'" '+extra+'>'}
+function select(name,vals,val,extra=''){return '<select name="'+name+'" '+extra+'>'+options(vals,val)+'</select>'}
+function formActions(label='저장'){return '<div class="sheet-actions">'+btn('close','취소','type="button"')+'<button type="submit" class="btn primary">'+label+'</button></div>'}
+function menu(items){return '<div class="menu-list">'+items.map(([act,label,extra,cls])=>btn(act,label+'<span aria-hidden="true">›</span>',extra||'',cls||'')).join('')+'</div>'}
+function emojiButtons(active){return '<div class="emoji-grid">'+ICONS.map(s=>'<button type="button" data-act="emoji" data-value="'+esc(s)+'" class="'+(s===active?'active':'')+'">'+esc(s)+'</button>').join('')+'</div>'}
+function highlightEditor(c){let color=highlightColor(c.highlightColor);return '<section class="highlight-editor"><label class="setting-row"><span>🖍 형광펜</span><input class="switch" type="checkbox" name="highlight" '+(c.highlight?'checked':'')+'></label><div id="highlightControls" '+(c.highlight?'':'hidden')+'><div class="hl-preview" id="highlightPreview" style="'+hlStyle(color)+'"><span id="hlPreviewSlot">'+esc(c.slot==='하루 전체'?'':c.slot)+'</span><span id="hlPreviewTitle">'+esc(c.icon)+' '+esc(c.title||'루틴 이름')+'</span><span class="hl-check">✓</span></div><div class="hl-swatches">'+HIGHLIGHTS.map(([name,v])=>'<button type="button" class="hl-choice '+(color===v?'active':'')+'" data-act="highlight-preset" data-color="'+v+'" aria-label="'+name+' 형광펜" aria-pressed="'+(color===v)+'"><span class="hl-color" style="--sw:'+v+'">'+(color===v?'✓':'')+'</span><small>'+name+'</small></button>').join('')+'</div><div class="hl-custom"><label for="highlightColor">사용자 지정 색상</label><div class="custom-control"><span class="hl-hex" id="highlightHex">'+color.toUpperCase()+'</span><input type="color" name="highlightColor" id="highlightColor" value="'+color+'" aria-label="형광펜 사용자 지정 색상"></div></div></div></section>'}
+function updateHighlightPreview(){let f=$('#routineForm');if(!f)return;let col=highlightColor(f.elements.highlightColor.value),on=f.elements.highlight.checked,preview=$('#highlightPreview');$('#highlightControls').hidden=!on;preview.style.setProperty('--hl-bg',col);preview.style.setProperty('--hl-fg',contrastColor(col));$('#hlPreviewTitle').textContent=(f.elements.icon.value||'🌱')+' '+(f.elements.title.value.trim()||'루틴 이름');$('#hlPreviewSlot').textContent=f.elements.slot.value==='하루 전체'?'':f.elements.slot.value;$('#highlightHex').textContent=col.toUpperCase();$$('.hl-choice',f).forEach(b=>{let active=b.dataset.color===col;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));$('.hl-color',b).textContent=active?'✓':''})}
+let emojiCategory='전체';
+function renderEmojiResults(){let d=$('#emojiDialog'),f=$('#routineForm'),query=$('#emojiSearch',d).value,list=searchEmojis(query,emojiCategory),selected=f?.elements.icon.value;$('#emojiResults',d).innerHTML=list.length?list.map(e=>'<button type="button" class="emoji-result '+(e.icon===selected?'selected':'')+'" data-act="routine-emoji-pick" data-value="'+esc(e.icon)+'" title="'+esc(e.keywords)+'" aria-label="'+esc(e.icon+' '+e.keywords)+'">'+esc(e.icon)+'</button>').join(''):'<div class="emoji-none">검색 결과가 없습니다. 다른 키워드로 검색하거나 직접 붙여넣으세요.</div>';$$('.emoji-cat',d).forEach(b=>{let on=b.dataset.category===emojiCategory;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})}
+function openEmoji(){let f=$('#routineForm');if(!f)return;emojiCategory='전체';let d=$('#emojiDialog');$('#emojiSheet').innerHTML='<div class="sheet-grip"></div><div class="sheet-top"><h2>이모티콘 선택</h2>'+btn('routine-emoji-close','×','aria-label="이모티콘 선택창 닫기"','iconbtn')+'</div><label class="emoji-search"><span aria-hidden="true">⌕</span><input id="emojiSearch" type="text" placeholder="검색: 운동, 독서, 커피, 기상…" autocomplete="off" aria-label="이모티콘 검색"></label><div class="emoji-categories" aria-label="이모티콘 분류">'+['전체',...EMOJI_GROUPS.map(g=>g[0])].map(cat=>'<button type="button" class="emoji-cat" data-act="routine-emoji-category" data-category="'+esc(cat)+'">'+cat+'</button>').join('')+'</div><div class="emoji-results" id="emojiResults"></div><div class="emoji-paste"><input id="emojiPaste" type="text" maxlength="16" placeholder="원하는 이모티콘 직접 붙여넣기" aria-label="이모티콘 직접 입력">'+btn('routine-emoji-paste','적용','','btn')+'</div>';renderEmojiResults();if(!d.open)d.showModal()}
+function chooseEmoji(value){let f=$('#routineForm');if(!f)return;let icon=String(value||'').trim();if(!icon||icon.length>16){notify('이모티콘을 입력해 주세요.');return}f.elements.icon.value=icon;$('#routineIconButton').textContent=icon;updateHighlightPreview();$('#emojiDialog').close()}
+$('#emojiDialog').addEventListener('input',e=>{if(e.target.id==='emojiSearch'){emojiCategory='전체';renderEmojiResults()}});
+$('#emojiDialog').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='emojiPaste'){e.preventDefault();chooseEmoji(e.target.value)}});
+$('#emojiDialog').addEventListener('click',e=>{let d=$('#emojiDialog');if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+function editRoutine(id=null){let r=state.routines.find(x=>x.id===id),c=r?currentConfig(r):routineConfig();openSheet(r?'루틴 수정':'새 루틴','<form id="routineForm" data-id="'+esc(id||'')+'">'+field('루틴 이름','<div class="routine-title-line">'+inp('title',c.title,'required maxlength="150" placeholder="예: 책 읽기"')+'<button type="button" class="routine-icon-picker" id="routineIconButton" data-act="routine-emoji-open" aria-label="이모티콘 검색 및 선택">'+esc(c.icon)+'</button></div><input type="hidden" name="icon" value="'+esc(c.icon)+'">')+'<div class="form-grid">'+field('반복 주기',select('repeat',[['daily','매일'],['days','특정 요일'],['weekdays','평일'],['weekends','주말'],['weekly','주 N회']],c.repeat,'data-ui="repeat"'))+field('시작일',inp('start',c.start,'required','date'))+'</div><div id="repeatDays" '+(c.repeat==='days'?'':'hidden')+'>'+field('요일 선택','<div class="weekday-picker">'+[1,2,3,4,5,6,0].map(n=>'<label><input name="weekday" type="checkbox" value="'+n+'" '+(c.weekdays.includes(n)?'checked':'')+'>'+['일','월','화','수','목','금','토'][n]+'</label>').join('')+'</div>')+'</div><div id="weeklyTarget" '+(c.repeat==='weekly'?'':'hidden')+'>'+field('한 주 목표 일수',inp('weeklyTarget',c.weeklyTarget,'min="1" max="7" step="1" required','number'))+'</div>'+field('트래킹 모드',select('mode',[['check','일반 체크'],['number','숫자 트래킹'],['time','타임스탬프']],c.mode,'data-ui="mode"'))+'<div id="checkFields" '+(c.mode==='check'?'':'hidden')+'>'+field('하루 달성 횟수',inp('count',c.count,'min="1" max="99" step="1" required','number'))+'</div><div id="numberFields" '+(c.mode==='number'?'':'hidden')+'><div class="form-grid">'+field('기록 단위',inp('unit',c.unit||'쪽','maxlength="20"'))+field('하루 목표량',inp('target',c.target,'min="0" step="any" required','number'))+'</div><p class="notice">숫자는 누적 입력. 목표량 이상이면 달성으로 표시합니다.</p></div><div id="timeFields" class="notice" '+(c.mode==='time'?'':'hidden')+'>버튼을 누르는 순간의 실제 시각을 저장합니다.</div>'+field('언제 할래요?',select('slot',['하루 전체','일어나자마자','아침','출근 전','오전','오후','퇴근 후','저녁','자기 전'].map(x=>[x,x]),c.slot))+field('목표 태그',inp('tag',c.tag,'maxlength="50" placeholder="예: 자기계발"'))+field('중요도',select('importance',[['normal','보통'],['high','높음'],['low','낮음']],c.importance))+highlightEditor(c)+'<label class="setting-row"><span>알림 시간 설정 <small class="muted">(시간만 저장)</small></span><input class="switch" type="checkbox" name="alarm" '+(c.alarm?'checked':'')+'></label>'+field('알림 시각',inp('alarmTime',c.alarmTime,'','time'))+'<div class="notice">v0.1은 알림 발송, 대체 습관, 비공개 공유 등 미확정 기능을 제공하지 않습니다. 수정은 오늘부터 적용하며 과거 스케줄을 유지합니다.</div>'+formActions()+'</form>')}
+function routineMenu(id){const r=state.routines.find(x=>x.id===id);if(!r)return;let c=currentConfig(r),a='data-id="'+esc(id)+'"';openSheet(esc(c.icon)+' '+esc(c.title),menu([['routine-edit','수정하기',a],['routine-copy','복사하기',a],['routine-stats','월간 기록 / 통계',a],['routine-end','끝내기',a],['routine-archive','보관하기',a],['routine-delete','삭제하기',a,'danger']]))}
+function record(id){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected);if(!c||selected>logicalToday())return;let m=metric(r,selected,c);if(c.mode==='check'){mutate(()=>{if(m.done){m.logs.forEach(l=>l.deletedAt=now())}else addLog(r,c,selected)},m.done?'달성 체크를 취소했습니다.':'실천 기록을 저장했습니다.',true)}else if(c.mode==='time'){if(m.logs.length){recordEditor(id)}else{if(selected!==logicalToday()){recordEditor(id);return}mutate(()=>addLog(r,c,selected),'현재 시간을 기록했습니다.',true)}}else recordEditor(id)}
+function recordEditor(id){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected)||currentConfig(r),m=metric(r,selected,c),a='data-id="'+esc(id)+'"';openSheet(esc(c.title)+' 기록','<p class="small muted">'+dateLabel(selected)+'</p>'+(c.mode==='number'?'<form id="recordForm" '+a+'>'+field('추가할 수량 ('+esc(c.unit)+')',inp('quantity','','required min="0" step="any" autofocus placeholder="0"','number'))+'<div class="bar"><strong>오늘 합계 '+esc(Math.round(m.total*1e6)/1e6)+' '+esc(c.unit)+'</strong><button class="btn primary" type="submit">기록 추가</button></div></form>':c.mode==='time'?'<form id="timeForm" '+a+'>'+field('직접 기록할 시간',inp('time',localTime(now()),'required','time'))+'<button class="btn primary" type="submit">기록 추가</button></form>':'')+'<h3 class="sectiontitle" style="margin:19px 0 6px">저장된 기록</h3>'+(m.logs.length?m.logs.map(l=>'<div class="record-row"><strong>'+esc(c.mode==='number'?l.quantity+' '+l.unit:localTime(l.recordedAt))+'</strong><span class="small muted">'+localTime(l.recordedAt)+'</span>'+btn('log-remove','삭제','data-id="'+esc(l.id)+'" data-routine="'+esc(id)+'"','btn danger')+'</div>').join(''):'<p class="muted small">아직 기록이 없습니다.</p>')+'<div class="sheet-actions">'+btn('routine-stats','통계 보기',a)+btn('close','닫기','','btn primary')+'</div>')}
+function stats(id,period='day',anchor=selected,unitChoice=null){let r=state.routines.find(x=>x.id===id);if(!r)return;let c=currentConfig(r),all=state.logs.filter(l=>l.routineId===id&&!l.deletedAt),units=[...new Set([c.unit,...all.filter(l=>l.mode==='number').map(l=>l.unit)])].filter(Boolean),unit=unitChoice||c.unit||units[0]||'';let numeric=c.mode==='number'||all.some(l=>l.mode==='number'),k=anchor,range=[];if(period==='day'){let first=weekStart(k);range=Array.from({length:7},(_,i)=>{let x=addDay(first,i);return {start:x,end:x,label:x.slice(5).replace('-','/')}})}else if(period==='week'){let first=addDay(weekStart(k),-21);range=Array.from({length:4},(_,i)=>{let x=addDay(first,i*7);return {start:x,end:addDay(x,6),label:x.slice(5).replace('-','/')+'~'}})}else{let d=dateObj(k);range=Array.from({length:6},(_,i)=>{let x=new Date(d.getFullYear(),d.getMonth()-5+i,1,12);return {start:dateKey(x),end:dateKey(new Date(x.getFullYear(),x.getMonth()+1,0,12)),label:(x.getMonth()+1)+'월'}})}let data=range.map(x=>({...x,value:all.filter(l=>l.date>=x.start&&l.date<=x.end&&(numeric?l.mode==='number'&&l.unit===unit:l.mode!=='number')).reduce((n,l)=>n+(numeric?l.quantity:1),0)})),max=Math.max(...data.map(x=>x.value),1);let month=dateObj(k),start=dateKey(new Date(month.getFullYear(),month.getMonth(),1,12)),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),first=weekStart(start),offset=Math.round((dateObj(start)-dateObj(first))/86400000);let span=Math.ceil((offset+days)/7)*7;let wd=state.settings.weekStart==='mon'?['월','화','수','목','금','토','일']:['일','월','화','수','목','금','토'];let attrs='data-id="'+esc(id)+'" data-period="'+period+'" data-anchor="'+anchor+'" data-unit="'+esc(unit)+'"';openSheet(esc(c.icon)+' '+esc(c.title)+' 통계','<div class="bar">'+btn('stats-prev','‹',attrs,'iconbtn')+'<strong>'+month.getFullYear()+'년 '+(month.getMonth()+1)+'월</strong>'+btn('stats-next','›',attrs,'iconbtn')+'</div><div class="daygrid">'+wd.map(w=>'<span class="dow">'+w+'</span>').join('')+Array.from({length:span},(_,i)=>{let x=addDay(first,i),cc=cfgScheduled(r,x),m=cc?metric(r,x,cc):null,st=x>logicalToday()||!m?'':m.done?'complete':m.logs.length?'partial':cc.repeat!=='weekly'&&x<logicalToday()?'miss':'';return '<div class="datecell '+st+(dateObj(x).getMonth()!==month.getMonth()?' outmonth':'')+'"><span class="daynum">'+dateObj(x).getDate()+'</span></div>'}).join('')+'</div><div class="bar" style="margin-top:14px"><strong>기간별 '+(numeric?'수량':'실천 횟수')+'</strong><div class="seg">'+[['day','일별'],['week','주별'],['month','월별']].map(([v,l])=>'<button data-act="stats-period" '+attrs+' data-value="'+v+'" class="'+(period===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+(numeric&&units.length>1?'<div class="field"><label>단위 선택</label><select data-ui="stats-unit" '+attrs+'>'+options(units.map(x=>[x,x]),unit)+'</select></div>':'')+'<div class="chart" aria-label="기간별 막대그래프">'+data.map(x=>'<div class="chart-col"><span class="chart-val">'+Math.round(x.value*1e6)/1e6+'</span><div class="chart-bar" style="height:'+Math.max(x.value?3:0,x.value/max*110)+'px"></div><span class="chart-label">'+x.label+'</span></div>').join('')+'</div><div class="small muted">합계 '+Math.round(data.reduce((n,x)=>n+x.value,0)*1e6)/1e6+' '+esc(numeric?unit:'회')+'</div>'+(all.some(l=>l.mode==='time')?'<h3 class="sectiontitle" style="margin-top:18px">시간 기록</h3>'+all.filter(l=>l.mode==='time'&&l.date.slice(0,7)===k.slice(0,7)).sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)).map(l=>'<div class="record-row">'+esc(l.date)+'<strong>'+localTime(l.recordedAt)+'</strong></div>').join(''):'')+'<div class="sheet-actions">'+btn('close','닫기','','btn primary')+'</div>')}
+function editQuad(qid){let q=state.boards[tab].find(q=>q.id===qid);openSheet('사분면 '+qid+' 편집','<form id="quadForm" data-q="'+qid+'">'+field('제목',inp('title',q.title,'required maxlength="80"'))+field('색상',inp('color',q.color,'','color')+'<div class="swatches">'+PALETTE.map(c=>'<button type="button" class="swatch '+(q.color===c?'active':'')+'" style="--sw:'+c+'" data-act="color" data-value="'+c+'" aria-label="'+c+'">'+(q.color===c?'✓':'')+'</button>').join('')+'</div>')+field('아이콘',inp('icon',q.icon,'maxlength="16" required')+emojiButtons(q.icon))+(qid===4?'<p class="notice">제목을 바꾸어도 이 사분면은 Inbox로 유지됩니다.</p>':'')+formActions()+'</form>')}
+function newTask(){openSheet('새 할 일','<form id="newTaskForm">'+field('할 일 제목',inp('title','','maxlength="250" required autofocus placeholder="해야 할 일을 입력하세요"'))+'<p class="notice">등록 후 자동으로 '+boardTitles[tab]+'의 제4사분면 Inbox에 들어갑니다.</p>'+formActions('Inbox에 추가')+'</form>');setTimeout(()=>$('#newTaskForm input')?.focus(),50)}
+function subHTML(){return taskDraft.subtasks.map(s=>'<div class="subrow" data-sub="'+esc(s.id)+'"><input type="checkbox" class="check" data-sub-check="'+esc(s.id)+'" '+(s.done?'checked':'')+' aria-label="세부 항목 완료"><input type="text" maxlength="250" data-sub-title="'+esc(s.id)+'" value="'+esc(s.title)+'" aria-label="세부 항목 제목"><button type="button" class="handle" data-drag="sub" data-id="'+esc(s.id)+'" aria-label="세부 항목 순서 변경" title="드래그하여 순서 변경">≡</button><button type="button" class="remove" data-act="sub-remove" data-id="'+esc(s.id)+'" aria-label="세부 항목 삭제">×</button></div>').join('')}
+function flagIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h2v19H5zM7 4h13l-3 5 3 5H7z"/></svg>'}
+function taskFlagChoices(){let b=taskDraft.board,other=b==='personal'?'family':'personal';return state.boards[b].map(q=>'<button type="button" data-act="task-flag-pick" data-board="'+b+'" data-q="'+q.id+'" aria-pressed="'+(q.id===taskDraft.quad)+'"><span class="flag-dot" style="--choice:'+q.color+'">⚑</span>'+esc(q.icon)+' '+esc(q.title)+(q.id===taskDraft.quad?'<span class="picked">✓</span>':'')+'</button>').join('')+'<button type="button" data-act="task-flag-pick" data-board="'+other+'" data-q="4">↔ '+esc(boardTitles[other])+' → Inbox</button>'}
+function taskProgress(items){let total=items.length,done=items.filter(s=>s.done).length;return {total,done,pct:total?Math.round(done/total*100):0}}
+function taskProgressHTML(items){let {total,done,pct}=taskProgress(items);return '<div class="task-progress" id="taskProgress" '+(total?'':'hidden')+'><div class="task-progress-track" role="progressbar" aria-label="세부 항목 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><span class="task-progress-fill" style="width:'+(total?done/total*100:0)+'%"></span></div><span class="task-progress-value">'+pct+'%</span></div>'}
+function updateTaskProgress(){let el=$('#taskProgress');if(!el||!taskDraft)return;let {total,done,pct}=taskProgress(taskDraft.subtasks);el.hidden=!total;$('.task-progress-track',el).setAttribute('aria-valuenow',String(pct));$('.task-progress-fill',el).style.width=(total?done/total*100:0)+'%';$('.task-progress-value',el).textContent=pct+'%'}
+let taskDateCursor='';
+function taskCalendarHTML(cursor,picked){let d=dateObj(cursor),y=d.getFullYear(),m=d.getMonth(),offset=new Date(y,m,1,12).getDay(),n=new Date(y,m+1,0,12).getDate(),today=dateKey(new Date());return '<div class="task-date-head"><button type="button" data-act="task-date-prev" aria-label="이전 달">‹</button><strong>'+y+'년 '+(m+1)+'월</strong><button type="button" data-act="task-date-next" aria-label="다음 달">›</button></div><div class="task-date-grid">'+['일','월','화','수','목','금','토'].map(x=>'<span class="date-dow">'+x+'</span>').join('')+'<span></span>'.repeat(offset)+Array.from({length:n},(_,i)=>{let k=dateKey(new Date(y,m,i+1,12));return '<button type="button" data-act="task-date-pick" data-date="'+k+'" class="'+(k===picked?'picked':k===today?'today':'')+'" aria-pressed="'+(k===picked)+'" aria-label="'+k+'">'+(i+1)+'</button>'}).join('')+'</div><div class="task-date-tools"><button type="button" data-act="task-date-pick" data-date="">날짜 지우기</button><button type="button" data-act="task-date-pick" data-date="'+today+'">오늘</button></div>'}
+function showTaskCalendar(cursor){taskDateCursor=cursor;let el=$('#taskDateCalendar');el.innerHTML=taskCalendarHTML(cursor,taskDraft.due);el.hidden=false;$('#taskDateTrigger').setAttribute('aria-expanded','true')}
+function hideTaskCalendar(){let el=$('#taskDateCalendar');if(el){el.hidden=true;$('#taskDateTrigger').setAttribute('aria-expanded','false')}}
+function taskDetailHTML(t){let q=state.boards[t.board].find(x=>x.id===t.quad);return '<form id="taskForm" data-id="'+esc(t.id)+'"><div class="task-top"><label class="task-context"><input class="check" type="checkbox" name="done" '+(t.done?'checked':'')+' aria-label="완료"><span class="task-context-label" id="taskLocation">'+esc(boardTitles[t.board])+' / '+esc(q.title)+'</span></label><div class="task-top-actions"><button type="button" id="taskFlag" class="task-flag" data-act="task-flag-toggle" style="--flag:'+q.color+'" aria-label="사분면 변경" aria-expanded="false">'+flagIcon()+'</button><button type="button" data-act="task-more-toggle" aria-label="할 일 추가 메뉴" aria-expanded="false">⋯</button><button type="button" data-act="close" aria-label="닫기">×</button></div></div><div id="taskFlagChoices" class="task-compact-panel" hidden></div><div id="taskMore" class="task-compact-panel" hidden>'+btn('task-copy','복사','type="button"')+btn('task-archive-one','보관','type="button"')+btn('task-delete','삭제','type="button"','danger')+'</div><div class="task-meta-line"><button class="task-date-trigger" id="taskDateTrigger" type="button" data-act="task-date-toggle" aria-label="달력 열기" aria-expanded="false">▣</button><span class="date-wrap">'+inp('due',t.due||'','aria-label="날짜 (연도, 월, 일)"','date')+'</span></div><div class="task-date-calendar" id="taskDateCalendar" hidden></div>'+inp('title',t.title,'class="task-main-title" required maxlength="250" aria-label="할 일 제목"')+'<textarea class="task-description" name="description" maxlength="20000" aria-label="설명" rows="1">'+esc(t.description)+'</textarea>'+taskProgressHTML(t.subtasks)+'<div id="sublist">'+subHTML()+'</div><span id="subCount" hidden>'+t.subtasks.filter(s=>s.done).length+'/'+t.subtasks.length+' 완료</span><div class="sub-add-line">'+inp('subAdd','','maxlength="250" placeholder="세부 항목 추가" aria-label="세부 항목 추가"')+btn('sub-add','＋','type="button" aria-label="세부 항목 추가"','')+'</div><p class="task-save-error" id="taskSaveError" '+(blocked?'':'hidden')+' role="status">기기 저장 오류 · 설정에서 JSON 백업을 내보내세요.</p></form>'}
+function taskOpen(id){let t=state.tasks.find(x=>x.id===id&&!x.deletedAt);if(!t)return;taskDraft=copy(t);openSheet('할 일 편집',taskDetailHTML(t),true);resizeTaskDescription()}
+function resizeTaskDescription(){let el=$('#taskForm textarea[name=description]');if(!el)return;el.style.height='32px';el.style.height=Math.min(180,Math.max(32,el.scrollHeight+1))+'px'}
+function syncDraft(){if(!taskDraft||!$('#taskForm'))return;let f=$('#taskForm');taskDraft.title=f.elements.title.value.trim();taskDraft.description=f.elements.description.value;taskDraft.due=f.elements.due.value;if(f.elements.caution)taskDraft.caution=f.elements.caution.value.trim();taskDraft.done=f.elements.done.checked}
+function saveTaskDraft(d){let t=state.tasks.find(x=>x.id===d.id);if(!t)return;let board=t.board,q=t.quad,rank=t.rank;Object.assign(t,d,{board,quad:q,rank,updatedAt:now()});if(board!==d.board||q!==d.quad)moveTask(d.id,d.board,d.quad)}
+function normalTaskEdit(d,old){let v=copy(d);v.title=v.title.trim()||old.title;v.due=dateValid(v.due)?v.due:'';v.subtasks=v.subtasks.map(x=>({...x,title:x.title.trim()||old.subtasks.find(y=>y.id===x.id)?.title||''}));return v}
+function taskEditChanged(v,old){return ['title','description','due','done','board','quad','caution'].some(k=>(v[k]??'')!==(old[k]??''))||JSON.stringify(v.subtasks)!==JSON.stringify(old.subtasks)}
+function commitTaskDraft(){if(!taskDraft||!$('#taskForm'))return false;syncDraft();let old=state.tasks.find(x=>x.id===taskDraft.id);if(!old||old.deletedAt)return false;let v=normalTaskEdit(taskDraft,old);if(!taskEditChanged(v,old))return false;mutate(()=>saveTaskDraft(v));return true}
+function reorderSubtasks(items,id,target,after=false){let moving=items.find(s=>s.id===id);if(!moving||id===target)return items;let a=items.filter(s=>s.id!==id),i=target?a.findIndex(s=>s.id===target):-1;if(i<0)i=a.length;else if(after)i++;a.splice(i,0,moving);return a}
+function updateSubs(){if(!taskDraft)return;$('#sublist').innerHTML=subHTML();$('#subCount').textContent=taskDraft.subtasks.filter(s=>s.done).length+'/'+taskDraft.subtasks.length+' 완료';updateTaskProgress();commitTaskDraft()}
+function applyDraft(){syncDraft();if(!taskDraft.title){notify('제목을 입력해 주세요.');return false}let t=state.tasks.find(x=>x.id===taskDraft.id);Object.assign(t,copy(taskDraft),{updatedAt:now()});return true}
+function moveMenu(id,fromDraft=false){let t=state.tasks.find(t=>t.id===id);if(!t)return;if(fromDraft)syncDraft();let d=fromDraft?taskDraft:null;let rows=state.boards[t.board].filter(q=>q.id!==t.quad).map(q=>['move-confirm','이 보드: '+esc(q.title),'data-id="'+esc(id)+'" data-board="'+t.board+'" data-q="'+q.id+'"']);let other=t.board==='personal'?'family':'personal';rows.push(['move-confirm',boardTitles[other]+' → Inbox','data-id="'+esc(id)+'" data-board="'+other+'" data-q="4"']);openSheet('할 일 이동',menu(rows));taskDraft=d}
+function moveTask(id,board,q,target=null,after=false){let t=state.tasks.find(t=>t.id===id&&!t.deletedAt);if(!t)return;let orig=t.board,oq=t.quad;t.board=board;t.quad=q;t.updatedAt=now();let list=activeTasks(board,q).filter(x=>x.id!==id),idx=target?list.findIndex(x=>x.id===target):-1;if(idx<0)idx=list.length;else if(after)idx++;list.splice(idx,0,t);reRank(list);if(orig!==board||oq!==q)reRank(activeTasks(orig,oq))}
+function historyTasks(kind,board=null){let ts=state.tasks.filter(t=>!t.deletedAt&&(kind==='archive'?t.archivedAt:t.done&&!t.archivedAt)&&(!board||t.board===board));openSheet(kind==='archive'?'보관된 할 일':'완료된 할 일',ts.map(t=>'<div class="listline"><div><strong>'+esc(t.title)+'</strong><div class="small muted">'+esc(boardTitles[t.board])+' / '+esc(state.boards[t.board].find(x=>x.id===t.quad).title)+'</div></div>'+btn('task-open','보기','data-id="'+esc(t.id)+'"')+btn('task-restore','복원','data-id="'+esc(t.id)+'"')+'</div>').join('')||'<div class="empty">항목이 없습니다.</div>')}
+function manageRoutines(history=false){let rs=state.routines.filter(r=>!r.deletedAt&&(history?r.status!=='active':r.status==='active'));openSheet(history?'보관 및 종료된 루틴':'전체 루틴',rs.map(r=>{let c=currentConfig(r);return '<div class="listline"><div><strong>'+esc(c.icon)+' '+esc(c.title)+'</strong><div class="small muted">'+esc(routineLabel(c))+(history?' · '+(r.status==='ended'?'종료':'보관'):'')+'</div></div>'+btn(history?'routine-restore':'routine-menu',history?'복원':'관리','data-id="'+esc(r.id)+'"')+'</div>'}).join('')||'<div class="empty">루틴이 없습니다.</div>')}
+function loadExamples(){mutate(()=>{let today=logicalToday();let rr=[{title:'기상 시간 기록',icon:'☀️',mode:'time',slot:'일어나자마자'},{title:'책 읽기',icon:'📚',mode:'number',unit:'쪽',target:20},{title:'물 한 잔 마시기',icon:'💧',count:1,slot:'아침'},{title:'운동하기',icon:'💪',repeat:'weekly',weeklyTarget:2}].map(o=>makeRoutine(routineConfig({...o,start:addDay(today,-8)}),true));state.routines.push(...rr);for(let i=1;i<=4;i++){let k=addDay(today,-i);let c=configAt(rr[1],k);addLog(rr[1],c,k,[25,15,30,12][i-1]);addLog(rr[2],configAt(rr[2],k),k);if(i%2===0){let d=dateObj(k);d.setHours(6,30);addLog(rr[0],configAt(rr[0],k),k,1,d.toISOString())}}let tasks=[['오늘 처리할 업무','personal',1],['미디어 솔루션 학습','personal',2],['거래처 연락','personal',3],['새 아이디어 정리','personal',4],['가족 여행 계획','family',2],['친구에게 연락','family',4]];tasks.forEach(([t,b,q])=>state.tasks.push(makeTask(t,b,q,(activeTasks(b,q).length+1)*1024,true)));state.exampleLoaded=true},'예시 데이터를 추가했습니다.',true)}
+function download(name,content,type='application/json'){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+function envelope(value=state){return {format:'do4daily-backup',schemaVersion:SCHEMA,exportedAt:now(),data:copy(value)}}
+function exportJSON(){download('Do4Daily-'+logicalToday()+'.json',JSON.stringify(envelope(),null,2));notify('JSON 백업 파일을 내보냈습니다.')}
+function csvEscape(v){let str=String(v??'');if(/^[=+\-@\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"'}
+function exportCSV(kind){let rows=kind==='tasks'?[['보드','사분면','제목','설명','완료','마감일','주의사항','체크리스트'],...state.tasks.filter(t=>!t.deletedAt).map(t=>[boardTitles[t.board],state.boards[t.board].find(q=>q.id===t.quad).title,t.title,t.description,t.done?'완료':'미완료',t.due,t.caution||'',t.subtasks.map(s=>(s.done?'✓ ':'○ ')+s.title).join(' / ')])]:[['루틴','날짜','모드','수량','단위','기록 시각'],...state.logs.filter(l=>!l.deletedAt).map(l=>[currentConfig(state.routines.find(r=>r.id===l.routineId)).title,l.date,l.mode,l.quantity,l.unit,l.recordedAt])];download('Do4Daily-'+kind+'-'+logicalToday()+'.csv','\ufeff'+rows.map(r=>r.map(csvEscape).join(',')).join('\r\n'),'text/csv;charset=utf-8');notify('CSV 파일을 내보냈습니다.')}
+function validImport(env){if(!env||env.format!=='do4daily-backup'||env.schemaVersion!==SCHEMA||!env.data)throw Error('Do 4 Daily v0.1 JSON 백업 형식이 아닙니다.');let v=env.data;let err=()=>{throw Error('백업 데이터 형식 또는 필드가 올바르지 않습니다.')};let arr=(x,max=100000)=>Array.isArray(x)&&x.length<=max;let str=(x,max=20000)=>typeof x==='string'&&x.length<=max;let num=(x,min=0,max=1e12)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max;let time=x=>x===null||str(x,60)&&Number.isFinite(Date.parse(x));let id=x=>str(x,140)&&x.length>0&&/^[a-zA-Z0-9_-]+$/.test(x);let uniq=a=>new Set(a.map(x=>x.id)).size===a.length;
+ if(v.schemaVersion!==SCHEMA||!v.settings||!v.boards||!arr(v.tasks)||!arr(v.routines)||!arr(v.logs)||!id(v.deviceId))err();
+ let s=v.settings;let validSettings={syncInterval:[5,10,30,60],autoBackup:[true,false],retention:[7,30,90],theme:['system','light','dark'],font:['small','normal','large'],start:['last','routine','personal','family','settings'],lastTab:['routine','personal','family','settings'],weekStart:['mon','sun'],completed:['hide','keep','bottom'],dayCutoff:Array.from({length:7},(_,i)=>pad(i)+':00')};for(let k of Object.keys(validSettings))if(!validSettings[k].includes(s[k]))err();
+ let bo={};for(let b of ['personal','family']){let a=v.boards[b];if(!arr(a,4)||a.length!==4||new Set(a.map(q=>q.id)).size!==4)err();bo[b]=a.map(q=>{if(![1,2,3,4].includes(q.id)||!str(q.title,80)||!q.title.trim()||!/^#[0-9a-fA-F]{6}$/.test(q.color)||!str(q.icon,16))err();return {id:q.id,title:q.title,color:q.color,icon:q.icon}}).sort((a,b)=>a.id-b.id)}
+ if(!uniq(v.tasks)||!uniq(v.routines)||!uniq(v.logs))err();let tasks=v.tasks.map(t=>{if(!id(t.id)||!['personal','family'].includes(t.board)||![1,2,3,4].includes(t.quad)||!num(t.rank,-1e14,1e14)||!str(t.title,250)||!t.title.trim()||!str(t.description)||(t.caution!==undefined&&!str(t.caution,250))||typeof t.done!=='boolean'||!(t.due===''||dateValid(t.due))||!time(t.archivedAt)||!time(t.deletedAt)||!time(t.createdAt)||!time(t.updatedAt)||!arr(t.subtasks,10000)||!uniq(t.subtasks))err();let subs=t.subtasks.map(x=>{if(!id(x.id)||!str(x.title,250)||typeof x.done!=='boolean')err();return {id:x.id,title:x.title,done:x.done}});return {id:t.id,board:t.board,quad:t.quad,rank:t.rank,title:t.title,description:t.description,done:t.done,due:t.due,caution:t.caution||'',subtasks:subs,archivedAt:t.archivedAt,deletedAt:t.deletedAt,createdAt:t.createdAt,updatedAt:t.updatedAt,example:!!t.example}});
+ let routines=v.routines.map(r=>{if(!id(r.id)||!['active','ended','archived'].includes(r.status)||!arr(r.versions,10000)||!r.versions.length||!time(r.createdAt)||!time(r.deletedAt)||!(r.endedOn===null||dateValid(r.endedOn))||!(r.archivedOn===null||dateValid(r.archivedOn)))err();let versions=r.versions.map(c=>{if(!id(c.versionId)||!dateValid(c.effective)||!dateValid(c.start)||!str(c.title,150)||!c.title.trim()||!str(c.icon,16)||!['daily','days','weekdays','weekends','weekly'].includes(c.repeat)||!arr(c.weekdays,7)||!c.weekdays.every(n=>Number.isInteger(n)&&n>=0&&n<=6)||!num(c.weeklyTarget,1,7)||!Number.isInteger(c.weeklyTarget)||!['check','number','time'].includes(c.mode)||!str(c.unit,20)||!num(c.target)||!num(c.count,1,99)||!Number.isInteger(c.count)||!str(c.slot,50)||!str(c.tag,50)||!['normal','high','low'].includes(c.importance)||typeof c.highlight!=='boolean'||(c.highlightColor!==undefined&&(typeof c.highlightColor!=='string'||!/^#[0-9a-fA-F]{6}$/.test(c.highlightColor)))||typeof c.alarm!=='boolean'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.alarmTime))err();return {...routineConfig(c),effective:c.effective,versionId:c.versionId}});return {id:r.id,status:r.status,endedOn:r.endedOn,archivedOn:r.archivedOn,deletedAt:r.deletedAt,createdAt:r.createdAt,inactiveRanges:(Array.isArray(r.inactiveRanges)?r.inactiveRanges:[]).filter(x=>x&&dateValid(x.start)&&dateValid(x.end)&&x.start<x.end).map(x=>({start:x.start,end:x.end})),versions,example:!!r.example}});
+ let rs=new Set(routines.map(r=>r.id));let logs=v.logs.map(l=>{if(!id(l.id)||!rs.has(l.routineId)||!dateValid(l.date)||!['check','number','time'].includes(l.mode)||!num(l.quantity)||!str(l.unit,20)||!time(l.recordedAt)||!l.recordedAt||!time(l.deletedAt)||!str(l.timezone,100)||!id(l.versionId))err();return {id:l.id,routineId:l.routineId,date:l.date,mode:l.mode,quantity:l.quantity,unit:l.unit,recordedAt:l.recordedAt,timezone:l.timezone,versionId:l.versionId,deletedAt:l.deletedAt}});
+ return {...fresh(),deviceId:state.deviceId,settings:Object.fromEntries(Object.keys(validSettings).map(k=>[k,s[k]])),boards:bo,tasks,routines,logs,updatedAt:now(),exampleLoaded:!!v.exampleLoaded}
+}
+async function restore(value){try{let v=validImport(envelope(value));if(!confirm('현재 데이터를 백업한 다음 선택한 데이터로 교체합니다. 계속할까요?'))return;let before=snapshot('before-restore');closeSheet();mutate(()=>{state=v;tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday()},'복원했습니다. 이전 데이터는 로컬 백업에 보관됩니다.',false,before);await saveChain}catch(e){notify(e.message)}}
+async function backupMenu(){try{await saveChain;let bs=(await Repo.backups()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));openSheet('로컬 백업 복원','<p class="notice">이 복사본도 같은 브라우저에 있습니다. 기기 변경에 대비해 JSON을 별도로 다운로드하세요.</p>'+(bs.map(b=>'<div class="listline"><div><strong>'+esc(b.date)+' · '+(b.kind==='auto'?'자동':b.kind==='manual'?'수동':'복원/초기화 전')+'</strong><div class="small muted">'+localTime(b.createdAt)+'</div></div>'+btn('backup-export','파일','data-id="'+esc(b.id)+'"')+btn('backup-restore','복원','data-id="'+esc(b.id)+'"')+'</div>').join('')||'<p class="empty">백업이 없습니다.</p>'))}catch(e){notify('백업 조회 실패: '+e.message)}}
+function shiftDate(delta){if(calendarMode==='week')selected=addDay(selected,delta*7);else {let d=dateObj(selected),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+delta);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));selected=dateKey(d)}render()}
+$('#main').addEventListener('change',e=>{let el=e.target;if(el.matches('[data-setting]')){let k=el.dataset.setting,v=el.type==='checkbox'?el.checked:['syncInterval','retention'].includes(k)?Number(el.value):el.value;mutate(()=>{state.settings[k]=v;if(k==='dayCutoff')selected=logicalToday()},'설정을 저장했습니다.')}else if(el.matches('[data-act="task-check"]')){let t=state.tasks.find(t=>t.id===el.dataset.id);if(t)mutate(()=>{t.done=el.checked;t.updatedAt=now()},el.checked?'완료 기록에 저장했습니다.':'미완료로 변경했습니다.',true)}});
+$('#sheet').addEventListener('input',e=>{let el=e.target;if(el.closest?.('#routineForm')&&['title','highlightColor','highlight','slot'].includes(el.name))updateHighlightPreview();if(el.name==='description'&&taskDraft)resizeTaskDescription();if(taskDraft&&el.dataset.subTitle){let s=taskDraft.subtasks.find(x=>x.id===el.dataset.subTitle);if(s)s.title=el.value}if(!e.isComposing&&taskDraft&&el.closest?.('#taskForm')&&(['title','description'].includes(el.name)||el.dataset.subTitle))commitTaskDraft()});
+$('#sheet').addEventListener('compositionend',e=>{let el=e.target;if(taskDraft&&el.closest?.('#taskForm')&&(['title','description'].includes(el.name)||el.dataset.subTitle)){if(el.dataset.subTitle){let sub=taskDraft.subtasks.find(x=>x.id===el.dataset.subTitle);if(sub)sub.title=el.value}commitTaskDraft()}});
+$('#sheet').addEventListener('change',e=>{let el=e.target;if(el.closest?.('#routineForm')&&['highlightColor','highlight','slot'].includes(el.name))updateHighlightPreview();if(el.dataset.ui==='repeat'){ $('#repeatDays').hidden=el.value!=='days';$('#weeklyTarget').hidden=el.value!=='weekly'}else if(el.dataset.ui==='mode'){ $('#checkFields').hidden=el.value!=='check';$('#numberFields').hidden=el.value!=='number';$('#timeFields').hidden=el.value!=='time'}else if(el.dataset.ui==='stats-unit'){stats(el.dataset.id,el.dataset.period,el.dataset.anchor,el.value)}else if(el.dataset.subCheck&&taskDraft){let s=taskDraft.subtasks.find(x=>x.id===el.dataset.subCheck);s.done=el.checked;$('#subCount').textContent=taskDraft.subtasks.filter(x=>x.done).length+'/'+taskDraft.subtasks.length+' 완료';updateTaskProgress();commitTaskDraft()}else if(taskDraft&&el.closest?.('#taskForm')&&['due','done'].includes(el.name)){commitTaskDraft();if(el.name==='due'&&!$('#taskDateCalendar').hidden)showTaskCalendar(taskDraft.due||dateKey(new Date()))}});
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();let f=e.target,fd=new FormData(f),g=k=>String(fd.get(k)||'').trim(),id=f.dataset.id;
+ if(f.id==='routineForm'){let title=g('title');if(!title){notify('루틴 이름을 입력하세요.');return}let weekdays=fd.getAll('weekday').map(Number);if(g('repeat')==='days'&&!weekdays.length){notify('요일을 하나 이상 선택하세요.');return}if(g('mode')==='number'&&!g('unit')){notify('단위를 입력하세요.');return}let c=routineConfig({title,icon:g('icon')||'🌱',repeat:g('repeat'),weekdays,weeklyTarget:Number(g('weeklyTarget')),mode:g('mode'),unit:g('unit'),target:Number(g('target')),count:Number(g('count')),slot:g('slot'),tag:g('tag'),highlight:fd.has('highlight'),highlightColor:highlightColor(g('highlightColor')),importance:g('importance'),alarm:fd.has('alarm'),alarmTime:g('alarmTime')||'08:00',start:g('start')});closeSheet();mutate(()=>{if(id){let r=state.routines.find(x=>x.id===id);let effect=logicalToday();r.versions=r.versions.filter(x=>x.effective!==effect);r.versions.push({...c,effective:effect,versionId:uid()})}else state.routines.push(makeRoutine(c))},'루틴을 저장했습니다.',true)}
+ else if(f.id==='quadForm'){let q=state.boards[tab].find(x=>x.id===Number(f.dataset.q));if(!g('title'))return;let v={title:g('title'),color:g('color'),icon:g('icon')||'•'};closeSheet();mutate(()=>Object.assign(q,v),'사분면을 변경했습니다.',true)}
+ else if(f.id==='newTaskForm'){let title=g('title');if(!title)return;closeSheet();mutate(()=>state.tasks.push(makeTask(title,tab,4,Math.max(0,...activeTasks(tab,4).map(t=>t.rank))+1024)),'Inbox에 추가했습니다.',true)}
+ else if(f.id==='taskForm'){commitTaskDraft()}
+ else if(f.id==='recordForm'||f.id==='timeForm'){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected)||currentConfig(r);let q=Number(g('quantity')),iso=now();if(f.id==='recordForm'&&(!g('quantity')||!Number.isFinite(q)||q<0||q>1e12)){notify('올바른 수량을 입력하세요.');return}if(f.id==='timeForm'){let d=dateObj(selected),[h,m]=g('time').split(':').map(Number);d.setHours(h,m,0,0);iso=d.toISOString();q=1}mutate(()=>addLog(r,c,selected,q,iso),'기록을 추가했습니다.',true);recordEditor(id)}
+});
+$('#sheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.name==='subAdd'){e.preventDefault();$('#sheet [data-act=sub-add]').click()}else if(e.key==='Enter'&&!e.isComposing&&e.target.closest?.('#taskForm')&&e.target.tagName==='INPUT'&&e.target.type==='text'){e.preventDefault();e.target.blur()}});
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b||b.disabled)return;let act=b.dataset.act,id=b.dataset.id;
+ if(b.dataset.tab){setTab(b.dataset.tab);return}
+ if(b.dataset.drag&&e.detail===0){if(b.dataset.drag==='task')moveMenu(b.dataset.id);else if(b.dataset.drag==='routine'){let rows=scheduledRoutines(),i=rows.findIndex(x=>x.r.id===b.dataset.id);if(i>0)mutate(()=>reorderRoutine(b.dataset.id,rows[i-1].r.id,false),'루틴을 위로 이동했습니다.',true)}else if(taskDraft){let i=taskDraft.subtasks.findIndex(s=>s.id===b.dataset.id);if(i>0){let a=taskDraft.subtasks;[a[i-1],a[i]]=[a[i],a[i-1]];updateSubs();notify('세부 항목을 위로 이동했습니다.')}}return}
+ if(!act)return;
+ switch(act){
+ case 'add':tab==='routine'?editRoutine():newTask();break;
+ case 'close':closeSheet();break;
+ case 'date':if(Date.now()<ignoreWeekClickUntil)break;selected=b.dataset.date;render();break;
+ case 'month-picker':monthPicker();break;
+ case 'month-prev':case 'month-next':{let d=dateObj(monthCursor);d.setDate(1);d.setMonth(d.getMonth()+(act==='month-prev'?-1:1));monthPicker(dateKey(d));break}
+ case 'month-date':selected=b.dataset.date;closeSheet();render();break;
+ case 'streak-info':openSheet('연속 달성 '+streakCount()+'일','<p>하루에 예정된 루틴을 모두 달성한 날짜의 연속 기록입니다. 예정 루틴이 없는 날은 건너뛰고, 주 N회 목표는 별도로 계산합니다.</p>');break;
+ case 'routine-sort-toggle':routineSorting=!routineSorting;render();if(routineSorting)notify('순서 변경 모드: 손잡이를 끌거나 화살표로 이동하세요.');break;
+ case 'routine-up':case 'routine-down':{let rows=scheduledRoutines(),i=rows.findIndex(x=>x.r.id===id),j=i+(act==='routine-up'?-1:1);if(i>=0&&j>=0&&j<rows.length)mutate(()=>reorderRoutine(id,rows[j].r.id,act==='routine-down'),'루틴 순서를 저장했습니다.',true);break}
+ case 'routine-more':openSheet('마이루틴 메뉴',menu([['routine-manage','전체 루틴'],['month-picker','월간 달력'],['today','오늘로 이동'],['routine-history','보관 및 종료된 루틴'],['storage-info','데이터 저장 상태'],...(!state.exampleLoaded&&!state.routines.length?[['examples','예시 데이터 넣기']]:[])]));break;
+ case 'calendar-mode':calendarMode=b.dataset.value;render();break;
+ case 'date-prev':shiftDate(-1);break;
+ case 'date-next':shiftDate(1);break;
+ case 'today':selected=logicalToday();closeSheet();render();break;
+ case 'routine-menu':routineMenu(id);break;
+ case 'routine-edit':editRoutine(id);break;
+ case 'routine-stats':stats(id);break;
+ case 'stats-period':stats(id,b.dataset.value,b.dataset.anchor,b.dataset.unit);break;
+ case 'stats-prev':case 'stats-next':{let d=dateObj(b.dataset.anchor),delta=act==='stats-prev'?-1:1;d.setDate(1);d.setMonth(d.getMonth()+delta);stats(id,b.dataset.period,dateKey(d),b.dataset.unit);break}
+ case 'routine-copy':{let r=state.routines.find(x=>x.id===id),c={...currentConfig(r),title:(currentConfig(r).title+' (복사)').slice(0,150),start:logicalToday()};closeSheet();mutate(()=>state.routines.push(makeRoutine(c)),'새 루틴으로 복사했습니다.',true);break}
+ case 'routine-end':case 'routine-archive':case 'routine-delete':{let r=state.routines.find(x=>x.id===id);if(!confirm(act==='routine-delete'?'루틴을 삭제하시겠습니까? 기록은 당장 제거하지 않고 숨깁니다.':act==='routine-end'?'이 루틴의 반복을 끝내시겠습니까?':'이 루틴을 보관할까요?'))break;closeSheet();mutate(()=>{if(act==='routine-delete'){r.deletedAt=now()}else if(act==='routine-end'){r.status='ended';r.endedOn=addDay(logicalToday(),1)}else{r.status='archived';r.archivedOn=logicalToday()}},'루틴 상태를 변경했습니다.',true);break}
+ case 'routine-history':manageRoutines(true);break;
+ case 'routine-manage':manageRoutines();break;
+ case 'routine-restore':{let r=state.routines.find(x=>x.id===id);closeSheet();mutate(()=>{let start=r.endedOn||r.archivedOn;if(start&&start<logicalToday()){r.inactiveRanges=r.inactiveRanges||[];r.inactiveRanges.push({start,end:logicalToday()})}r.status='active';r.endedOn=null;r.archivedOn=null},'루틴을 복원했습니다.',true);break}
+ case 'record':record(id);break;
+ case 'log-remove':{let l=state.logs.find(x=>x.id===id);mutate(()=>l.deletedAt=now(),'기록을 삭제했습니다.',true);recordEditor(b.dataset.routine);break}
+ case 'quad-edit':editQuad(Number(b.dataset.q));break;
+ case 'routine-emoji-open':openEmoji();break;
+ case 'routine-emoji-close':$('#emojiDialog').close();break;
+ case 'routine-emoji-pick':chooseEmoji(b.dataset.value);break;
+ case 'routine-emoji-paste':chooseEmoji($('#emojiPaste').value);break;
+ case 'routine-emoji-category':emojiCategory=b.dataset.category;renderEmojiResults();break;
+ case 'highlight-preset':{let f=$('#routineForm');if(f){f.elements.highlightColor.value=highlightColor(b.dataset.color);updateHighlightPreview()}break}
+ case 'emoji':{let f=b.closest('form');f.elements.icon.value=b.dataset.value;$$('.emoji-grid button',f).forEach(x=>x.classList.toggle('active',x===b));break}
+ case 'color':{let f=b.closest('form');f.elements.color.value=b.dataset.value;$$('.swatch',f).forEach(x=>{x.classList.toggle('active',x===b);x.textContent=x===b?'✓':''});break}
+ case 'task-open':taskOpen(id);break;
+ case 'sub-add':{if(!taskDraft)break;let el=$('#taskForm').elements.subAdd,title=el.value.trim();if(!title){el.focus();break}taskDraft.subtasks.push({id:uid(),title,done:false});el.value='';updateSubs();el.focus();break}
+ case 'sub-remove':taskDraft.subtasks=taskDraft.subtasks.filter(s=>s.id!==id);updateSubs();break;
+ case 'task-flag-toggle':{if(!taskDraft)break;let el=$('#taskFlagChoices');el.hidden=!el.hidden;if(!el.hidden){el.innerHTML=taskFlagChoices();$('#taskMore').hidden=true;$('#taskForm [data-act=task-more-toggle]').setAttribute('aria-expanded','false')}b.setAttribute('aria-expanded',String(!el.hidden));break}
+ case 'task-more-toggle':{let el=$('#taskMore');el.hidden=!el.hidden;$('#taskFlagChoices').hidden=true;$('#taskFlag').setAttribute('aria-expanded','false');b.setAttribute('aria-expanded',String(!el.hidden));break}
+ case 'task-flag-pick':{if(!taskDraft)break;taskDraft.board=b.dataset.board;taskDraft.quad=Number(b.dataset.q);let q=state.boards[taskDraft.board].find(x=>x.id===taskDraft.quad);$('#taskLocation').textContent=boardTitles[taskDraft.board]+' / '+q.title;$('#taskFlag').style.setProperty('--flag',q.color);$('#taskFlagChoices').hidden=true;$('#taskFlag').setAttribute('aria-expanded','false');commitTaskDraft();break}
+ case 'task-date-toggle':{if(!taskDraft)break;if($('#taskDateCalendar').hidden)showTaskCalendar(taskDraft.due||dateKey(new Date()));else hideTaskCalendar();break}
+ case 'task-date-prev':case 'task-date-next':{let d=dateObj(taskDateCursor);d.setDate(1);d.setMonth(d.getMonth()+(act==='task-date-prev'?-1:1));showTaskCalendar(dateKey(d));break}
+ case 'task-date-pick':{if(!taskDraft)break;$('#taskForm').elements.due.value=b.dataset.date||'';hideTaskCalendar();commitTaskDraft();break}
+ case 'task-move':if(taskDraft){syncDraft();if(!taskDraft.title||taskDraft.subtasks.some(s=>!s.title.trim())){notify('제목과 세부 항목을 확인하세요.');break}moveMenu(taskDraft.id,true)}break;
+ case 'move-confirm':{let d=taskDraft?copy(taskDraft):null;closeSheet();mutate(()=>{if(d)Object.assign(state.tasks.find(x=>x.id===id),d);moveTask(id,b.dataset.board,Number(b.dataset.q))},'할 일을 이동했습니다.',true);break}
+ case 'task-copy':{syncDraft();if(!taskDraft.title||taskDraft.subtasks.some(s=>!s.title.trim())){notify('제목과 세부 항목을 확인하세요.');break}let t=copy(taskDraft);t.id=uid();t.title=(t.title+' (복사)').slice(0,250);t.done=false;t.archivedAt=null;t.deletedAt=null;t.quad=4;t.rank=Math.max(0,...activeTasks(t.board,4).map(x=>x.rank))+1024;t.subtasks=t.subtasks.map(s=>({...s,id:uid(),done:false}));t.createdAt=t.updatedAt=now();closeSheet();mutate(()=>state.tasks.push(t),'Inbox에 복사했습니다.',true);break}
+ case 'task-archive-one':case 'task-delete':{if(!taskDraft||!confirm(act==='task-delete'?'이 항목을 삭제할까요?':'이 항목을 보관할까요?'))break;let t=state.tasks.find(x=>x.id===taskDraft.id);closeSheet();mutate(()=>{t[act==='task-delete'?'deletedAt':'archivedAt']=now();t.updatedAt=now()},act==='task-delete'?'삭제했습니다.':'보관했습니다.',true);break}
+ case 'board-history':historyTasks('done',b.dataset.board);break;
+ case 'task-history':historyTasks('done');break;
+ case 'task-archive':historyTasks('archive');break;
+ case 'task-restore':{let t=state.tasks.find(x=>x.id===id);closeSheet();mutate(()=>{t.done=false;t.archivedAt=null;t.updatedAt=now()},'할 일을 복원했습니다.',true);break}
+ case 'examples':if(!state.exampleLoaded){closeSheet();loadExamples()}break;
+ case 'clear-examples':if(confirm('예시로 생성한 루틴과 할 일만 제거할까요? 해당 예시의 수정 기록도 제거됩니다.')){mutate(()=>{let rid=new Set(state.routines.filter(r=>r.example).map(r=>r.id));state.routines=state.routines.filter(r=>!r.example);state.tasks=state.tasks.filter(t=>!t.example);state.logs=state.logs.filter(l=>!rid.has(l.routineId));state.exampleLoaded=false},'예시를 제거했습니다.',true)}break;
+ case 'storage-info':openSheet('데이터 저장 상태','<div class="notice">'+(!storageReady||blocked?'저장 오류: 반드시 JSON 내보내기를 이용하세요.':'IndexedDB 기기 내부 저장 활성')+'</div><p>이 브라우저의 데이터만 사용 중이며 Google Drive에는 연결되지 않았습니다. 브라우저 데이터를 지우거나 다른 기기에서 열면 데이터가 없을 수 있습니다.</p>'+btn('export','JSON 백업 파일 다운로드','','btn primary'));break;
+ case 'drive-info':openSheet('Google Drive 연결','<div class="notice">시제품 v0.1에서는 외부 서비스에 연결하지 않습니다.</div><p>추후 사용자 승인 후 Google 계정 연결, 5초 주기 변경 확인, 기기 간 동기화, Drive 백업을 구현합니다. 현재는 PC와 모바일 각각의 IndexedDB에 저장합니다.</p>');break;
+ case 'about':openSheet('Do 4 Daily v0.1','<p>PC·모바일 반응형 로컬 시제품입니다. 접속하는 브라우저와 주소별로 별도 데이터가 저장됩니다. 외부 통신·계정 로그인·분석 추적을 사용하지 않습니다.</p><p>HTML 파일을 PC Chrome 또는 Edge로 열 수 있습니다. Android에서는 로컬 파일 접근과 저장이 기기·브라우저마다 다르므로 추후 HTTPS 웹 호스팅에서 PWA 설치를 검증합니다.</p><p>실제 Drive 동기화 및 알림 발송은 아직 구현되지 않았습니다.</p>'+btn('export','데이터 백업','','btn primary'));break;
+ case 'export':exportJSON();break;
+ case 'csv-menu':openSheet('CSV 내보내기',menu([['csv-tasks','할 일 CSV'],['csv-routines','루틴 실천 기록 CSV']]));break;
+ case 'csv-tasks':exportCSV('tasks');break;
+ case 'csv-routines':exportCSV('logs');break;
+ case 'import':{let file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.onchange=async()=>{try{let input=file.files[0];if(!input)return;if(input.size>50*1024*1024)throw Error('50MB 이하 백업 파일을 선택하세요.');let v=validImport(JSON.parse(await input.text()));await restore(v)}catch(err){notify('가져오기 실패: '+err.message)}};file.click();break}
+ case 'backup-now':try{await saveChain;if(blocked)throw Error('저장소 오류');await Repo.putBackup(snapshot());notify('로컬 백업을 만들었습니다.')}catch(e){notify('백업 실패: '+e.message)}break;
+ case 'backups':await backupMenu();break;
+ case 'backup-export':case 'backup-restore':try{let x=(await Repo.backups()).find(x=>x.id===id);if(!x)throw Error('백업을 찾을 수 없습니다.');if(act==='backup-export'){download('Do4Daily-'+x.date+'-backup.json',JSON.stringify(envelope(x.data),null,2));notify('백업 파일을 다운로드했습니다.')}else await restore(x.data)}catch(e){notify(e.message)}break;
+ case 'reset':if(confirm('전체 데이터를 초기화할까요? 초기화 직전 로컬 백업을 만듭니다.')){let before=snapshot('before-reset');let d=state.deviceId;closeSheet();mutate(()=>{state=fresh();state.deviceId=d;selected=logicalToday();tab='routine'},'초기화했습니다.',false,before)}break;
+ }
+});
+/* Pointer-based drag/drop: dedicated handles retain scrolling elsewhere. */
+function dropTarget(x,y,type){let el=document.elementFromPoint(x,y);if(!el)return null;if(type==='task'){let list=el.closest('.q-list')||el.closest('.quad')?.querySelector('.q-list');if(!list)return null;let row=el.closest('.task-row');if(row&&row.dataset.task===drag.id)return null;return {list,row,id:row?.dataset.task||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false,board:list.dataset.board,q:Number(list.dataset.quad)}}if(type==='routine'){let list=el.closest('#routineRows');if(!list)return null;let row=el.closest('.routine-row');if(row?.dataset.routine===drag.id)return null;return {list,row,id:row?.dataset.routine||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}let list=el.closest('#sublist');if(!list)return null;let row=el.closest('.subrow');if(row?.dataset.sub===drag.id)return null;return {list,row,id:row?.dataset.sub||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}
+function clearDrop(){$$('.drop-active,.drag-before,.drag-after').forEach(x=>x.classList.remove('drop-active','drag-before','drag-after'))}
+function showDrop(x,y){clearDrop();let t=dropTarget(x,y,drag.type);if(t){t.list.classList.add('drop-active');if(t.row)t.row.classList.add(t.after?'drag-after':'drag-before')}return t}
+document.addEventListener('pointerdown',e=>{let h=e.target.closest('[data-drag]');if(!h||e.button!==0)return;let type=h.dataset.drag,id=h.dataset.id,row=h.closest(type==='task'?'.task-row':type==='routine'?'.routine-row':'.subrow'),txt=type==='task'?state.tasks.find(t=>t.id===id)?.title:type==='routine'?currentConfig(state.routines.find(r=>r.id===id)).title:taskDraft?.subtasks.find(s=>s.id===id)?.title;if(!row||!txt||drag)return;drag={type,id,row,h,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null};h.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;if(!drag.ghost){drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';drag.ghost.textContent=drag.type==='task'?state.tasks.find(t=>t.id===drag.id).title:drag.type==='routine'?currentConfig(state.routines.find(r=>r.id===drag.id)).title:taskDraft.subtasks.find(s=>s.id===drag.id).title;(drag.type==='sub'?$('#sheetDialog'):document.body).appendChild(drag.ghost);drag.row.classList.add('drag-source')}drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';let t=showDrop(e.clientX,e.clientY);if(t&&drag.type==='task'){let r=t.list.getBoundingClientRect();if(e.clientY<r.top+28)t.list.scrollTop-=12;else if(e.clientY>r.bottom-28)t.list.scrollTop+=12}else if(drag.type==='sub'){let dialog=$('#sheetDialog'),r=dialog.getBoundingClientRect();if(e.clientY<r.top+35)dialog.scrollTop-=12;else if(e.clientY>r.bottom-40)dialog.scrollTop+=12}e.preventDefault()},{passive:false});
+function endDrag(e,cancel=false){if(!drag||e.pointerId!==drag.pid)return;let d=drag,t=!cancel&&d.ghost?dropTarget(e.clientX,e.clientY,d.type):null;drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(e.pointerId))d.h.releasePointerCapture(e.pointerId);if(!t)return;if(d.type==='task'){mutate(()=>moveTask(d.id,t.board,t.q,t.id,t.after),'할 일을 이동했습니다.',true)}else if(d.type==='routine'){mutate(()=>reorderRoutine(d.id,t.id,t.after),'루틴 순서를 저장했습니다.',true)}else if(taskDraft){taskDraft.subtasks=reorderSubtasks(taskDraft.subtasks,d.id,t.id,t.after);updateSubs()}}
+document.addEventListener('pointerup',e=>endDrag(e));document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){let d=drag;drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(d.pid))d.h.releasePointerCapture(d.pid)}});
+document.addEventListener('pointerdown',e=>{if(tab==='routine'&&e.target.closest('#weekStrip')&&e.button===0)weekSwipe={pid:e.pointerId,x:e.clientX,y:e.clientY}});
+document.addEventListener('pointerup',e=>{if(!weekSwipe||weekSwipe.pid!==e.pointerId)return;let dx=e.clientX-weekSwipe.x,dy=e.clientY-weekSwipe.y;weekSwipe=null;if(Math.abs(dx)>37&&Math.abs(dx)>Math.abs(dy)*1.35){ignoreWeekClickUntil=Date.now()+400;selected=addDay(selected,dx<0?7:-7);render()}});
+document.addEventListener('pointercancel',()=>{weekSwipe=null});
+document.addEventListener('keydown',e=>{if(tab==='routine'&&e.target.closest?.('#weekStrip')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=addDay(selected,e.key==='ArrowLeft'?-7:7);render();$('.week-day.sel')?.focus()}});
+async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}storageReady=true;status('기기 저장 완료');if(!v)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;render()}
+init();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyBackup()});
+setInterval(()=>{if(!document.hidden)dailyBackup()},60000);
+</script>
+<script>if((location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&"serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA cache unavailable",e))}</script></body></html>
