@@ -1,2 +1,1 @@
-# do-4-daily
-Personal Routine &amp; Eisenhower Task Manager
+# Do 4 Daily
