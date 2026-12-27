@@ -251,6 +251,20 @@ html.settings-view .site-header{height:52px}
 .drive-resume[hidden],#driveChoose[hidden]{display:none!important}
 #driveChoose{margin:0 0 8px auto;display:block;font-size:.75rem;padding:5px 8px;min-height:30px}
 @media(max-width:720px){.drive-resume{padding:4px 9px;min-height:35px}}
+/* Entire task row is the drag surface; checkbox is a separate action. */
+.board-view .task-row{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board-view .task-row .task-title{cursor:grab}
+.board-view .task-row.drag-source{visibility:hidden;opacity:1}
+.board-view .task-lift{position:fixed!important;z-index:9999;pointer-events:none!important;touch-action:none;box-sizing:border-box;margin:0!important;transform:none!important;transition:none!important;box-shadow:0 4px 15px #0002;cursor:grabbing;opacity:1!important;visibility:visible!important}
+.task-lift *{pointer-events:none!important}
+#installDialog{inset:0;margin:auto;width:min(90vw,370px);max-height:85dvh;border-radius:18px;padding:24px;box-shadow:0 12px 48px #0003;text-align:center}
+.install-icon{width:56px;height:56px;border-radius:15px;display:block;margin:0 auto 12px}
+.install-title{font-size:1.2rem;margin:0 0 7px}
+.install-copy{font-size:.88rem;line-height:1.6;color:var(--muted);margin:8px 0 18px}
+.install-actions{display:grid;gap:8px}
+.install-actions .btn{width:100%}
+.install-help{text-align:left;font-size:.85rem;line-height:1.65;margin:10px 0 18px}
+.install-help p{margin:8px 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest"></head>
 <body>
@@ -260,12 +274,13 @@ html.settings-view .site-header{height:52px}
 <button disabled class="fab" id="fab" data-act="add" aria-label="새 항목 추가">＋</button>
 <nav class="nav" aria-label="하단 탭"><div class="nav-inner"><button data-tab="routine"><span class="nav-icon">▦</span>마이루틴</button><button data-tab="personal" aria-label="아이젠하워 본인"><span class="nav-icon">⊞</span>본인</button><button data-tab="family" aria-label="아이젠하워 가족/친구"><span class="nav-icon">♧</span>가족/친구</button><button data-tab="settings"><span class="nav-icon">⚙</span>설정</button></div></nav>
 <dialog id="sheetDialog" aria-label="편집 창"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="installDialog" aria-label="Do 4 Daily 앱 설치"><img class="install-icon" src="icon-192.png" alt=""><h2 class="install-title">Do 4 Daily 앱 설치</h2><div id="installBody"></div></dialog>
 <dialog id="emojiDialog" aria-label="이모티콘 선택"><div class="sheet" id="emojiSheet"></div></dialog>
 <div id="toast" class="toast" hidden role="status"><span id="toastText"></span><button id="undoBtn" hidden>실행 취소</button></div>
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.2.1',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.2.2',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -659,6 +674,37 @@ $('#undoBtn').onclick=()=>{if(!undo)return;let prev=undo;undo=null;state=prev;en
 function isDarkTheme(theme,systemDark){return theme==='dark'||(theme==='system'&&systemDark)}
 function applyTheme(){let dark=isDarkTheme(state.settings.theme,matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.classList.toggle('dark',dark);document.querySelector('meta[name="color-scheme"]').setAttribute('content',dark?'dark only':'light only');document.documentElement.classList.toggle('routine-view',tab==='routine');document.documentElement.classList.toggle('board-view',tab==='personal'||tab==='family');document.documentElement.classList.toggle('settings-view',tab==='settings');document.documentElement.style.setProperty('--fs',({small:'13px',normal:'15px',large:'17px'})[state.settings.font])}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme);
+const INSTALL_SEEN_KEY='do4daily.installGuideSeen.v1';
+let installPrompt=null,installSeenMemory=false,installAccepted=false;
+function standaloneMode(){return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}
+function mobileDevice(){return !!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|SamsungBrowser/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
+function installSeen(){if(installSeenMemory)return true;try{return localStorage.getItem(INSTALL_SEEN_KEY)==='1'}catch{return false}}
+function rememberInstall(){installSeenMemory=true;try{localStorage.setItem(INSTALL_SEEN_KEY,'1')}catch{}}
+function showInstallGuide(manual=false){
+ if(standaloneMode()||installAccepted){rememberInstall();if(manual)notify('이미 앱으로 설치되어 있습니다.');return}
+ if(!manual&&(!mobileDevice()||installSeen()))return;
+ let d=$('#installDialog');if(!d||d.open||$('#sheetDialog').open)return;
+ rememberInstall();
+ $('#installBody').innerHTML='<p class="install-copy">주소창 없이 깔끔한 화면으로 사용하고 홈 화면에서 바로 실행하세요.</p><div class="install-actions"><button class="btn primary" type="button" data-act="install-confirm">앱 설치하기</button><button class="btn ghost" type="button" data-act="install-close">나중에</button></div>';
+ d.showModal();
+}
+function installHelp(){
+ let android=/Android|SamsungBrowser/i.test(navigator.userAgent||'');
+ let apple=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let instructions=android?'<p><b>삼성 인터넷:</b> 메뉴(☰) → 현재 페이지 추가 → 홈 화면 또는 앱 설치를 선택하세요.</p><p><b>Chrome:</b> 메뉴(⋮) → 앱 설치(또는 홈 화면에 추가)를 선택하세요. 단순 바로가기라면 주소창이 남을 수 있으니 앱 설치 옵션을 이용하세요.</p>':apple?'<p><b>Safari:</b> 공유 버튼 → 홈 화면에 추가를 선택하세요.</p>':'<p>브라우저 주소창의 설치 아이콘 또는 메뉴에서 앱 설치를 선택하세요.</p>';
+ $('#installBody').innerHTML='<div class="install-help">'+instructions+'<p>설치한 아이콘으로 실행하면 브라우저 메뉴 없이 사용할 수 있습니다. 이미 설치했다면 홈 화면 아이콘으로 실행하세요.</p></div><div class="install-actions"><button class="btn primary" type="button" data-act="install-close">확인</button></div>';
+ let d=$('#installDialog');if(!d.open)d.showModal();
+}
+function updateInstallUI(){let el=$('#installSetting');if(el)el.innerHTML=installSettingControl()}
+function installSettingControl(){return standaloneMode()||installAccepted?'<span class="tag">설치됨</span>':btn('install-open','앱 설치')}
+async function requestInstall(){
+ rememberInstall();if(standaloneMode()||installAccepted){$('#installDialog').close();return}
+ let p=installPrompt;if(!p){installHelp();return}
+ installPrompt=null;
+ try{await p.prompt();let choice=await p.userChoice;if(choice?.outcome==='accepted'){installAccepted=true;$('#installDialog').close();updateInstallUI()}else{$('#installDialog').close()}}catch{installHelp()}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;updateInstallUI()});
+window.addEventListener('appinstalled',()=>{installAccepted=true;installPrompt=null;rememberInstall();let d=$('#installDialog');if(d?.open)d.close();updateInstallUI()});
 function render(){applyTheme();let scrolls={};$$('.q-list').forEach(x=>scrolls[x.dataset.quad]=x.scrollTop);$('#main').innerHTML=tab==='routine'?renderRoutine():tab==='settings'?renderSettings():renderBoard(tab);$$('.q-list').forEach(x=>x.scrollTop=scrolls[x.dataset.quad]||0);$$('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#fab').hidden=tab==='settings';$('#fab').style.display=tab==='settings'?'none':'grid';$('#fab').setAttribute('aria-label',tab==='routine'?'새 루틴 추가':'새 할 일 추가');driveRefreshUI()}
 function setTab(k){if(k===tab)return;routineSorting=false;tab=k;state.settings.lastTab=k;enqueue();render();window.scrollTo(0,0)}
 function btn(act,label,extra='',cls='btn'){return '<button class="'+cls+'" data-act="'+act+'" '+extra+'>'+label+'</button>'}
@@ -678,12 +724,12 @@ function monthPicker(cursor=selected){monthCursor=cursor;let d=dateObj(cursor),y
 function renderRoutine(){let list=scheduledRoutines();return renderCalendar()+'<section class="compact-routines" id="routineRows" aria-label="'+dateLabel(selected)+' 루틴 목록">'+(list.length?list.map(({r,c},i)=>{let m=metric(r,selected,c),label=c.mode==='number'?(m.logs.length?'<span class="record-value">'+esc(Math.round(m.total*1e6)/1e6+' '+c.unit)+'</span>':'<span class="record-main">＋</span>'):(c.mode==='time'?(m.logs.length?'<span class="record-main">'+esc(c.icon)+'</span><span class="record-value">'+localTime(m.logs.at(-1).recordedAt)+'</span>':'<span class="record-main">◷</span>'):'<span class="record-main">'+(m.done?'✓':m.total?m.total+'/'+m.goal:'○')+'</span>'),meta=c.repeat==='weekly'?'이번 주 '+weeklyCount(r,selected)+'/'+c.weeklyTarget+'일':c.mode==='number'?'목표 '+c.target+' '+c.unit:c.count>1?'목표 '+c.count+'회':c.repeat!=='daily'?routineLabel(c):'',slot=i===0||list[i-1].c.slot!==c.slot?esc(c.slot==='하루 전체'?'':c.slot):'';
  return '<div class="routine-row '+(routineSorting?'sorting':'')+(c.highlight?' highlighted':'')+'" '+(c.highlight?'style="'+hlStyle(c.highlightColor)+'"':'')+' data-routine="'+esc(r.id)+'">'+(routineSorting?'<button class="handle routine-sort-handle" data-drag="routine" data-id="'+esc(r.id)+'" aria-label="루틴 순서 드래그">⠿</button>':'')+'<div class="routine-slot">'+slot+'</div><button class="routine-name" data-act="routine-menu" data-id="'+esc(r.id)+'"><span class="r-emoji">'+esc(c.icon)+'</span><span style="min-width:0"><span class="r-name">'+esc(c.title)+'</span>'+(meta?'<span class="r-meta">'+esc(meta)+'</span>':'')+'</span></button>'+(routineSorting?'<div class="routine-sort-keys"><button data-act="routine-up" data-id="'+esc(r.id)+'" aria-label="위로 이동" '+(!i?'disabled':'')+'>↑</button><button data-act="routine-down" data-id="'+esc(r.id)+'" aria-label="아래로 이동" '+(i===list.length-1?'disabled':'')+'>↓</button></div>':'<button class="record-btn '+(m.done?'checked':'')+'" data-act="record" data-id="'+esc(r.id)+'" aria-label="'+esc(c.title)+' 기록" '+(selected>logicalToday()?'disabled':'')+'>'+label+'</button>')+'</div>'
  }).join(''):'<div class="empty"><strong>예정된 루틴이 없어요</strong>＋ 버튼으로 루틴을 추가하세요.</div>'+(!state.exampleLoaded&&!state.routines.length?'<div class="routine-empty-actions">'+btn('examples','예시 데이터 넣기','','btn')+'</div>':''))+'</section>'}
-function renderBoard(board){let tasks=state.tasks.filter(t=>t.board===board&&!t.deletedAt&&!t.archivedAt&&!t.done);return '<div class="heading"><div><h1>'+boardTitles[board]+'</h1></div>'+btn('board-history','완료 기록','data-board="'+board+'"','btn')+'</div><div class="board">'+state.boards[board].map(q=>'<section class="quad" style="--q:'+q.color+'"><button class="quad-head" data-act="quad-edit" data-q="'+q.id+'"><span class="qicon">'+esc(q.icon)+'</span><span class="qtitle">'+esc(q.title)+(q.id===4&&q.title!=='Inbox'?'<span class="inbox-label">Inbox</span>':'')+'</span><span class="qcount">'+visibleTasks(board,q.id).length+'</span><span class="qedit">✎</span></button><div class="q-list" data-board="'+board+'" data-quad="'+q.id+'">'+(visibleTasks(board,q.id).map(t=>'<article class="task-row '+(t.done?'done':'')+'" data-task="'+esc(t.id)+'"><input class="check" type="checkbox" '+(t.done?'checked':'')+' data-act="task-check" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 완료"><button class="task-title" data-act="task-open" data-id="'+esc(t.id)+'">'+esc(t.title)+(t.subtasks.length||t.due?'<span class="tiny">'+(t.subtasks.length?'☑ '+t.subtasks.filter(s=>s.done).length+'/'+t.subtasks.length:'')+(t.due?' · '+esc(t.due.slice(5)):'')+'</span>':'')+'</button><button class="handle" data-drag="task" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 드래그 또는 키보드로 이동" title="드래그하여 이동">⠿</button></article>').join('')||'')+'</div></section>').join('')+'</div>'}
+function renderBoard(board){let tasks=state.tasks.filter(t=>t.board===board&&!t.deletedAt&&!t.archivedAt&&!t.done);return '<div class="heading"><div><h1>'+boardTitles[board]+'</h1></div>'+btn('board-history','완료 기록','data-board="'+board+'"','btn')+'</div><div class="board">'+state.boards[board].map(q=>'<section class="quad" style="--q:'+q.color+'"><button class="quad-head" data-act="quad-edit" data-q="'+q.id+'"><span class="qicon">'+esc(q.icon)+'</span><span class="qtitle">'+esc(q.title)+(q.id===4&&q.title!=='Inbox'?'<span class="inbox-label">Inbox</span>':'')+'</span><span class="qcount">'+visibleTasks(board,q.id).length+'</span><span class="qedit">✎</span></button><div class="q-list" data-board="'+board+'" data-quad="'+q.id+'">'+(visibleTasks(board,q.id).map(t=>'<article class="task-row '+(t.done?'done':'')+'" data-task="'+esc(t.id)+'" data-drag-row="task"><input class="check" type="checkbox" '+(t.done?'checked':'')+' data-act="task-check" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 완료"><button class="task-title" data-act="task-open" data-id="'+esc(t.id)+'">'+esc(t.title)+(t.subtasks.length||t.due?'<span class="tiny">'+(t.subtasks.length?'☑ '+t.subtasks.filter(s=>s.done).length+'/'+t.subtasks.length:'')+(t.due?' · '+esc(t.due.slice(5)):'')+'</span>':'')+'</button></article>').join('')||'')+'</div></section>').join('')+'</div>'}
 function options(list,value){return list.map(([k,l])=>'<option value="'+esc(k)+'" '+(String(k)===String(value)?'selected':'')+'>'+esc(l)+'</option>').join('')}
 function sel(key,list){return '<select data-setting="'+key+'">'+options(list,state.settings[key])+'</select>'}
 function setting(label,desc,control){return '<div class="setting-row"><div><div class="s-title">'+label+'</div>'+(desc?'<div class="s-desc">'+desc+'</div>':'')+'</div>'+control+'</div>'}
 function section(title,body){return '<section class="panel setting-panel"><h2 class="settings-heading">'+title+'</h2>'+body+'</section>'}
-function renderSettings(){let s=state.settings;return '<div class="heading"><div><h1>설정</h1><p>데이터 및 사용 환경</p></div><span class="pill">v'+VERSION+' · 동기화 시제품</span></div><div class="settings-layout"><div style="display:grid;gap:16px">'+section('계정 및 동기화',driveAccountHTML())+section('백업 및 데이터 관리',setting('자동 백업','앱 실행 중 하루 한 번 로컬 복사본','<input class="switch" type="checkbox" data-setting="autoBackup" aria-label="자동 백업" '+(s.autoBackup?'checked':'')+'>')+setting('백업 보관 기간','자동 백업만 정리',sel('retention',[[7,'7일'],[30,'30일'],[90,'90일']]))+setting('지금 백업하기','IndexedDB에 복사본 생성',btn('backup-now','백업'))+setting('백업 데이터 복원','날짜별 로컬 복사본',btn('backups','열기'))+setting('JSON 데이터 내보내기','전체 데이터 및 설정 다운로드',btn('export','내보내기'))+setting('JSON 데이터 가져오기','복원 전 기존 데이터 별도 백업',btn('import','가져오기'))+setting('CSV 내보내기','루틴 기록과 할 일 각각 다운로드',btn('csv-menu','내보내기')))+section('화면 및 사용 환경',setting('화면 테마','',sel('theme',[['light','화이트'],['dark','다크'],['system','시스템 따르기']]))+setting('글자 크기','',sel('font',[['small','작게'],['normal','보통'],['large','크게']]))+setting('앱 시작 화면','',sel('start',[['last','마지막 화면'],['routine','마이루틴'],['personal','본인'],['family','가족/친구'],['settings','설정']])) )+'</div><div style="display:grid;gap:16px">'+section('마이루틴 설정',setting('일주일 시작 요일','',sel('weekStart',[['mon','월요일'],['sun','일요일']]))+setting('하루 마감 시간','이 시간 이전은 전날의 기록',sel('dayCutoff',Array.from({length:7},(_,i)=>[pad(i)+':00',pad(i)+':00'])))+setting('보관 및 종료된 루틴','과거 기록 유지',btn('routine-history','열기')))+section('아이젠하워 설정',setting('완료 항목 표시','',sel('completed',[['hide','숨기기'],['bottom','하단 표시'],['keep','기존 위치']]))+setting('완료된 할 일 기록','두 보드의 완료 항목',btn('task-history','열기'))+setting('보관된 할 일','보관 항목 복원',btn('task-archive','열기')))+section('앱 정보',setting('버전','Do 4 Daily v0.2.1', '<span class="tag">시제품</span>')+setting('설치 및 개인정보','로컬 저장 / PWA 안내',btn('about','보기'))+setting('예시 데이터','테스트용 루틴과 할 일',btn(state.exampleLoaded?'clear-examples':'examples',state.exampleLoaded?'예시만 지우기':'예시 넣기'))+setting('전체 데이터 초기화','되돌리기 전 백업 생성',btn('reset','초기화','','btn danger')))+'</div></div>'}
+function renderSettings(){let s=state.settings;return '<div class="heading"><div><h1>설정</h1><p>데이터 및 사용 환경</p></div><span class="pill">v'+VERSION+' · 동기화 시제품</span></div><div class="settings-layout"><div style="display:grid;gap:16px">'+section('계정 및 동기화',driveAccountHTML())+section('백업 및 데이터 관리',setting('자동 백업','앱 실행 중 하루 한 번 로컬 복사본','<input class="switch" type="checkbox" data-setting="autoBackup" aria-label="자동 백업" '+(s.autoBackup?'checked':'')+'>')+setting('백업 보관 기간','자동 백업만 정리',sel('retention',[[7,'7일'],[30,'30일'],[90,'90일']]))+setting('지금 백업하기','IndexedDB에 복사본 생성',btn('backup-now','백업'))+setting('백업 데이터 복원','날짜별 로컬 복사본',btn('backups','열기'))+setting('JSON 데이터 내보내기','전체 데이터 및 설정 다운로드',btn('export','내보내기'))+setting('JSON 데이터 가져오기','복원 전 기존 데이터 별도 백업',btn('import','가져오기'))+setting('CSV 내보내기','루틴 기록과 할 일 각각 다운로드',btn('csv-menu','내보내기')))+section('화면 및 사용 환경',setting('화면 테마','',sel('theme',[['light','화이트'],['dark','다크'],['system','시스템 따르기']]))+setting('글자 크기','',sel('font',[['small','작게'],['normal','보통'],['large','크게']]))+setting('앱 시작 화면','',sel('start',[['last','마지막 화면'],['routine','마이루틴'],['personal','본인'],['family','가족/친구'],['settings','설정']])) )+'</div><div style="display:grid;gap:16px">'+section('마이루틴 설정',setting('일주일 시작 요일','',sel('weekStart',[['mon','월요일'],['sun','일요일']]))+setting('하루 마감 시간','이 시간 이전은 전날의 기록',sel('dayCutoff',Array.from({length:7},(_,i)=>[pad(i)+':00',pad(i)+':00'])))+setting('보관 및 종료된 루틴','과거 기록 유지',btn('routine-history','열기')))+section('아이젠하워 설정',setting('완료 항목 표시','',sel('completed',[['hide','숨기기'],['bottom','하단 표시'],['keep','기존 위치']]))+setting('완료된 할 일 기록','두 보드의 완료 항목',btn('task-history','열기'))+setting('보관된 할 일','보관 항목 복원',btn('task-archive','열기')))+section('앱 정보',setting('버전','Do 4 Daily v0.2.2', '<span class="tag">시제품</span>')+setting('앱 설치','주소창 없이 독립 실행', '<span id="installSetting">'+installSettingControl()+'</span>')+setting('개인정보 및 앱 정보','로컬 저장 / PWA 안내',btn('about','보기'))+setting('예시 데이터','테스트용 루틴과 할 일',btn(state.exampleLoaded?'clear-examples':'examples',state.exampleLoaded?'예시만 지우기':'예시 넣기'))+setting('전체 데이터 초기화','되돌리기 전 백업 생성',btn('reset','초기화','','btn danger')))+'</div></div>'}
 function openSheet(title,body,compact=false){$('#sheetDialog').classList.toggle('task-detail',compact);$('#sheetDialog').setAttribute('aria-label',title);$('#sheet').innerHTML='<div class="sheet-grip"></div>'+(compact?'':'<div class="sheet-top"><h2>'+title+'</h2>'+btn('close','×','aria-label="닫기"','iconbtn')+'</div>')+body;if(!$('#sheetDialog').open)$('#sheetDialog').showModal();$('#sheetDialog').scrollTop=0}
 function closeSheet(){if(taskDraft&&$('#taskForm'))commitTaskDraft();if($('#sheetDialog').open)$('#sheetDialog').close();taskDraft=null}
 $('#sheetDialog').addEventListener('click',e=>{if(e.target===$('#sheetDialog')){let r=$('#sheetDialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet()}});
@@ -826,11 +872,14 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  case 'examples':if(!state.exampleLoaded){closeSheet();loadExamples()}break;
  case 'clear-examples':if(confirm('예시로 생성한 루틴과 할 일만 제거할까요? 해당 예시의 수정 기록도 제거됩니다.')){mutate(()=>{let rid=new Set(state.routines.filter(r=>r.example).map(r=>r.id));state.routines=state.routines.filter(r=>!r.example);state.tasks=state.tasks.filter(t=>!t.example);state.logs=state.logs.filter(l=>!rid.has(l.routineId));state.exampleLoaded=false},'예시를 제거했습니다.',true)}break;
  case 'storage-info':openSheet('데이터 저장 상태','<div class="notice">'+(!storageReady||blocked?'저장 오류: 반드시 JSON 내보내기를 이용하세요.':'IndexedDB 기기 내부 저장 활성')+'</div><p>기기에 먼저 저장하며 Google Drive 연결 시 동기화합니다. 브라우저 데이터 삭제 전 JSON 백업을 권장합니다.</p>'+btn('export','JSON 백업 파일 다운로드','','btn primary'));break;
+ case 'install-open':showInstallGuide(true);break;
+ case 'install-confirm':await requestInstall();break;
+ case 'install-close':rememberInstall();$('#installDialog').close();break;
  case 'drive-connect':connectDrive();break;
  case 'drive-choose':connectDrive(true);break;
  case 'drive-sync-now':if(!driveActive()){connectDrive();break}await driveTick(true);break;
  case 'drive-info':openSheet('Google Drive 연결','<div class="notice">계정 및 동기화에서 Google Drive를 연결할 수 있습니다.</div><p>Google Drive 연결 중 앱이 열려 있으면 변경 사항을 자동 동기화합니다. 인증이 만료되면 다시 연결하세요. 설정 및 날짜별 백업은 기기별로 유지됩니다.</p>');break;
- case 'about':openSheet('Do 4 Daily v0.2.1','<p>PC·모바일 반응형 시제품입니다. IndexedDB에 먼저 저장하며 Google 계정 연결 시 해당 Google Drive의 앱 파일을 통해 동기화합니다. 별도 데이터 서버와 분석 추적은 사용하지 않습니다.</p><p>HTML 파일을 PC Chrome 또는 Edge로 열 수 있습니다. Android에서는 로컬 파일 접근과 저장이 기기·브라우저마다 다르므로 추후 HTTPS 웹 호스팅에서 PWA 설치를 검증합니다.</p><p>실제 Drive 동기화 및 알림 발송은 아직 구현되지 않았습니다.</p>'+btn('export','데이터 백업','','btn primary'));break;
+ case 'about':openSheet('Do 4 Daily v0.2.2','<p>PC·모바일 반응형 시제품입니다. IndexedDB에 먼저 저장하며 Google 계정 연결 시 해당 Google Drive의 앱 파일을 통해 동기화합니다. 별도 데이터 서버와 분석 추적은 사용하지 않습니다.</p><p>HTML 파일을 PC Chrome 또는 Edge로 열 수 있습니다. 모바일에서는 앱 설치 기능으로 홈 화면에서 독립 실행할 수 있습니다.</p><p>Google Drive 동기화는 계정 연결 후 사용할 수 있으며 알림 발송은 아직 구현되지 않았습니다.</p>'+btn('export','데이터 백업','','btn primary'));break;
  case 'export':exportJSON();break;
  case 'csv-menu':openSheet('CSV 내보내기',menu([['csv-tasks','할 일 CSV'],['csv-routines','루틴 실천 기록 CSV']]));break;
  case 'csv-tasks':exportCSV('tasks');break;
@@ -842,20 +891,73 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  case 'reset':if(confirm('전체 데이터를 초기화할까요? Google Drive에 연결된 경우 삭제가 다른 기기에도 반영됩니다. 초기화 직전 로컬 백업을 만듭니다.')){let before=snapshot('before-reset');let d=state.deviceId;closeSheet();mutate(()=>{state=fresh();state.deviceId=d;selected=logicalToday();tab='routine'},'초기화했습니다.',false,before)}break;
  }
 });
-/* Pointer-based drag/drop: dedicated handles retain scrolling elsewhere. */
-function dropTarget(x,y,type){let el=document.elementFromPoint(x,y);if(!el)return null;if(type==='task'){let list=el.closest('.q-list')||el.closest('.quad')?.querySelector('.q-list');if(!list)return null;let row=el.closest('.task-row');if(row&&row.dataset.task===drag.id)return null;return {list,row,id:row?.dataset.task||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false,board:list.dataset.board,q:Number(list.dataset.quad)}}if(type==='routine'){let list=el.closest('#routineRows');if(!list)return null;let row=el.closest('.routine-row');if(row?.dataset.routine===drag.id)return null;return {list,row,id:row?.dataset.routine||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}let list=el.closest('#sublist');if(!list)return null;let row=el.closest('.subrow');if(row?.dataset.sub===drag.id)return null;return {list,row,id:row?.dataset.sub||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}
+/* Pointer-based drag/drop: whole task rows, original routine/subtask handles. */
+function dropTarget(x,y,type){let el=document.elementFromPoint(x,y);if(!el)return null;if(type==='task'){let list=el.closest('.q-list')||el.closest('.quad')?.querySelector('.q-list');if(!list)return null;let row=el.closest('.task-row');if(row&&row.dataset.task===drag.id)return null;if(list===drag.row.parentElement){let r=drag.row.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return null;}return {list,row,id:row?.dataset.task||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false,board:list.dataset.board,q:Number(list.dataset.quad)}}if(type==='routine'){let list=el.closest('#routineRows');if(!list)return null;let row=el.closest('.routine-row');if(row?.dataset.routine===drag.id)return null;return {list,row,id:row?.dataset.routine||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}let list=el.closest('#sublist');if(!list)return null;let row=el.closest('.subrow');if(row?.dataset.sub===drag.id)return null;return {list,row,id:row?.dataset.sub||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}
 function clearDrop(){$$('.drop-active,.drag-before,.drag-after').forEach(x=>x.classList.remove('drop-active','drag-before','drag-after'))}
 function showDrop(x,y){clearDrop();let t=dropTarget(x,y,drag.type);if(t){t.list.classList.add('drop-active');if(t.row)t.row.classList.add(t.after?'drag-after':'drag-before')}return t}
-document.addEventListener('pointerdown',e=>{let h=e.target.closest('[data-drag]');if(!h||e.button!==0)return;let type=h.dataset.drag,id=h.dataset.id,row=h.closest(type==='task'?'.task-row':type==='routine'?'.routine-row':'.subrow'),txt=type==='task'?state.tasks.find(t=>t.id===id)?.title:type==='routine'?currentConfig(state.routines.find(r=>r.id===id)).title:taskDraft?.subtasks.find(s=>s.id===id)?.title;if(!row||!txt||drag)return;drag={type,id,row,h,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null};h.setPointerCapture(e.pointerId);e.preventDefault()});
-document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;if(!drag.ghost){drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';drag.ghost.textContent=drag.type==='task'?state.tasks.find(t=>t.id===drag.id).title:drag.type==='routine'?currentConfig(state.routines.find(r=>r.id===drag.id)).title:taskDraft.subtasks.find(s=>s.id===drag.id).title;(drag.type==='sub'?$('#sheetDialog'):document.body).appendChild(drag.ghost);drag.row.classList.add('drag-source')}drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';let t=showDrop(e.clientX,e.clientY);if(t&&drag.type==='task'){let r=t.list.getBoundingClientRect();if(e.clientY<r.top+28)t.list.scrollTop-=12;else if(e.clientY>r.bottom-28)t.list.scrollTop+=12}else if(drag.type==='sub'){let dialog=$('#sheetDialog'),r=dialog.getBoundingClientRect();if(e.clientY<r.top+35)dialog.scrollTop-=12;else if(e.clientY>r.bottom-40)dialog.scrollTop+=12}e.preventDefault()},{passive:false});
-function endDrag(e,cancel=false){if(!drag||e.pointerId!==drag.pid)return;let d=drag,t=!cancel&&d.ghost?dropTarget(e.clientX,e.clientY,d.type):null;drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(e.pointerId))d.h.releasePointerCapture(e.pointerId);if(!t)return;if(d.type==='task'){mutate(()=>moveTask(d.id,t.board,t.q,t.id,t.after),'할 일을 이동했습니다.',true)}else if(d.type==='routine'){mutate(()=>reorderRoutine(d.id,t.id,t.after),'루틴 순서를 저장했습니다.',true)}else if(taskDraft){taskDraft.subtasks=reorderSubtasks(taskDraft.subtasks,d.id,t.id,t.after);updateSubs()}}
-document.addEventListener('pointerup',e=>endDrag(e));document.addEventListener('pointercancel',e=>endDrag(e,true));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){let d=drag;drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(d.pid))d.h.releasePointerCapture(d.pid)}});
+let suppressTaskClickUntil=0;
+function movedEnough(x,y,startX,startY){return Math.hypot(x-startX,y-startY)>=6}
+function taskLiftPosition(x,y,offsetX,offsetY){return {left:x-offsetX,top:y-offsetY}}
+document.addEventListener('click',e=>{if(suppressTaskClickUntil>Date.now()&&e.detail!==0){suppressTaskClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0||drag||e.isPrimary===false)return;
+ suppressTaskClickUntil=0;
+ let taskRow=e.target.closest('[data-drag-row="task"]'),h=e.target.closest('[data-drag]'),type,id,row;
+ if(taskRow){if(e.target.closest('input,select,textarea,a'))return;h=taskRow;row=taskRow;type='task';id=row.dataset.task}
+ else{if(!h)return;type=h.dataset.drag;id=h.dataset.id;row=h.closest(type==='routine'?'.routine-row':'.subrow')}
+ let txt=type==='task'?state.tasks.find(t=>t.id===id)?.title:type==='routine'?currentConfig(state.routines.find(r=>r.id===id)).title:taskDraft?.subtasks.find(s=>s.id===id)?.title;
+ if(!row||!txt)return;
+ let r=row.getBoundingClientRect();
+ drag={type,id,row,h,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null,origin:r,offsetX:e.clientX-r.left,offsetY:e.clientY-r.top};
+ h.setPointerCapture(e.pointerId);e.preventDefault();
+});
+function liftTask(d){
+ let ghost=d.row.cloneNode(true),quad=d.row.closest('.quad');
+ ghost.classList.remove('drag-source','drag-before','drag-after');ghost.classList.add('task-lift');ghost.removeAttribute('data-task');ghost.removeAttribute('data-drag-row');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+ let r=d.origin;
+ ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.minHeight=r.height+'px';ghost.style.maxWidth='none';
+ ghost.style.setProperty('--q',getComputedStyle(quad).getPropertyValue('--q'));
+ ghost.style.backgroundColor=getComputedStyle(quad).backgroundColor;
+ document.body.appendChild(ghost);return ghost;
+}
+document.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pid)return;
+ if(!drag.ghost&&!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;
+ if(!drag.ghost){
+  if(drag.type==='task')drag.ghost=liftTask(drag);
+  else{drag.ghost=document.createElement('div');drag.ghost.className='drag-ghost';drag.ghost.textContent=drag.type==='routine'?currentConfig(state.routines.find(r=>r.id===drag.id)).title:taskDraft.subtasks.find(s=>s.id===drag.id).title;(drag.type==='sub'?$('#sheetDialog'):document.body).appendChild(drag.ghost)}
+  drag.row.classList.add('drag-source');
+ }
+ let pos=drag.type==='task'?taskLiftPosition(e.clientX,e.clientY,drag.offsetX,drag.offsetY):{left:e.clientX,top:e.clientY};
+ drag.ghost.style.left=pos.left+'px';drag.ghost.style.top=pos.top+'px';
+ let t=showDrop(e.clientX,e.clientY);
+ if(t&&drag.type==='task'){let r=t.list.getBoundingClientRect();if(e.clientY<r.top+28)t.list.scrollTop-=12;else if(e.clientY>r.bottom-28)t.list.scrollTop+=12}
+ else if(drag.type==='sub'){let dialog=$('#sheetDialog'),r=dialog.getBoundingClientRect();if(e.clientY<r.top+35)dialog.scrollTop-=12;else if(e.clientY>r.bottom-40)dialog.scrollTop+=12}
+ e.preventDefault()
+},{passive:false});
+function endDrag(e,cancel=false){
+ if(!drag||e.pointerId!==drag.pid)return;
+ let d=drag,t=!cancel&&d.ghost?dropTarget(e.clientX,e.clientY,d.type):null;
+ drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(e.pointerId))d.h.releasePointerCapture(e.pointerId);
+ if(d.type==='task'){
+  if(!cancel)suppressTaskClickUntil=Date.now()+500;
+  if(cancel)return;
+  if(!d.ghost){if(!movedEnough(e.clientX,e.clientY,d.x,d.y))taskOpen(d.id);return}
+  if(t)mutate(()=>moveTask(d.id,t.board,t.q,t.id,t.after),'할 일을 이동했습니다.',true);return;
+ }
+ if(!t)return;
+ if(d.type==='routine'){mutate(()=>reorderRoutine(d.id,t.id,t.after),'루틴 순서를 저장했습니다.',true)}else if(taskDraft){taskDraft.subtasks=reorderSubtasks(taskDraft.subtasks,d.id,t.id,t.after);updateSubs()}
+}
+document.addEventListener('pointerup',e=>endDrag(e));
+document.addEventListener('pointercancel',e=>endDrag(e,true));
+document.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.pid)endDrag(e,true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)endDrag({pointerId:drag.pid},true)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag-row="task"]'))e.preventDefault()});
 document.addEventListener('pointerdown',e=>{if(tab==='routine'&&e.target.closest('#weekStrip')&&e.button===0)weekSwipe={pid:e.pointerId,x:e.clientX,y:e.clientY}});
 document.addEventListener('pointerup',e=>{if(!weekSwipe||weekSwipe.pid!==e.pointerId)return;let dx=e.clientX-weekSwipe.x,dy=e.clientY-weekSwipe.y;weekSwipe=null;if(Math.abs(dx)>37&&Math.abs(dx)>Math.abs(dy)*1.35){ignoreWeekClickUntil=Date.now()+400;selected=addDay(selected,dx<0?7:-7);render()}});
 document.addEventListener('pointercancel',()=>{weekSwipe=null});
 document.addEventListener('keydown',e=>{if(tab==='routine'&&e.target.closest?.('#weekStrip')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=addDay(selected,e.key==='ArrowLeft'?-7:7);render();$('.week-day.sel')?.focus()}});
-async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}syncMeta=v?._sync?.version===1?v._sync:seedSync(state);syncMirror=syncProjection(state);drivePaused=!!syncMeta.paused;driveStatus=drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결';storageReady=true;status('기기 저장 완료');if(!v||!v._sync)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;render()}
+async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}syncMeta=v?._sync?.version===1?v._sync:seedSync(state);syncMirror=syncProjection(state);drivePaused=!!syncMeta.paused;driveStatus=drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결';storageReady=true;status('기기 저장 완료');if(!v||!v._sync)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;render();showInstallGuide()}
 init();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyBackup()});
 setInterval(()=>{if(!document.hidden)dailyBackup()},60000);
