@@ -265,6 +265,18 @@ html.settings-view .site-header{height:52px}
 .install-actions .btn{width:100%}
 .install-help{text-align:left;font-size:.85rem;line-height:1.65;margin:10px 0 18px}
 .install-help p{margin:8px 0}
+
+.quad-color-preview{display:flex;align-items:center;gap:9px;margin:3px 0 12px}
+.quad-preview-dot{width:32px;height:32px;flex:none;border-radius:9px;background:var(--sw);border:1px solid #80808044}
+.quad-color-preview label{margin:0;color:var(--text);font-size:.8rem}
+.quad-color-preview input{width:105px;max-width:100%;min-height:32px;padding:5px 8px;margin-left:auto;font:inherit;text-transform:uppercase}
+.quad-preset-row,.quad-color-grid{display:grid;gap:3px;width:100%}
+.quad-preset-row{grid-template-columns:repeat(10,minmax(0,1fr));margin-bottom:9px}
+.quad-color-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+.quad-color-cell{appearance:none;background:var(--sw);border:1px solid #80808030;border-radius:4px;aspect-ratio:1.18;min-width:0;padding:0;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000;font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation}
+.quad-color-cell.active{outline:2px solid var(--text);outline-offset:-2px;border:1px solid #fff}
+.quad-color-cell:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"></head>
 <body>
@@ -280,7 +292,7 @@ html.settings-view .site-header{height:52px}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.2.2',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.2.3',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -606,13 +618,30 @@ function syncMerge(m,other){let records={...m.records},clock=m.clock;for(let [ke
 function syncDoc(payload){if(!payload||payload.format!==DRIVE_TAG||!payload.records||typeof payload.records!=='object'||Array.isArray(payload.records)||Object.keys(payload.records).length>300000)throw Error('동기화 파일 형식이 올바르지 않습니다.');let out={};for(let [key,r] of Object.entries(payload.records)){if(!/^(?:tasks|routines|logs)\/[a-zA-Z0-9_-]{1,140}$|^boards\/(?:personal|family)\/[1-4]$|^routine-order$/.test(key)||!r||!Number.isSafeInteger(r.clock)||r.clock<0||typeof r.actor!=='string'||!/^[a-zA-Z0-9_-]{1,140}$/.test(r.actor)||!Object.hasOwn(r,'value'))throw Error('동기화 레코드가 올바르지 않습니다.');if(key.startsWith('boards/')&&(r.value===null||r.value.id!==Number(key.split('/')[2])))throw Error('사분면 데이터 오류');if(key==='routine-order'&&(!Array.isArray(r.value)||r.value.some(v=>typeof v!=='string')))throw Error('루틴 순서 오류');if(/^(tasks|routines|logs)\//.test(key)&&r.value!==null&&r.value.id!==key.split('/')[1])throw Error('동기화 ID 오류');out[key]=r}return out}
 function materializeSync(v,m){let next=copy(v);let maps={tasks:new Map(next.tasks.map(x=>[x.id,x])),routines:new Map(next.routines.map(x=>[x.id,x])),logs:new Map(next.logs.map(x=>[x.id,x]))};let order=null;for(let [key,r] of Object.entries(m.records)){let [kind,id,q]=key.split('/');if(maps[kind]){if(r.value===null)maps[kind].delete(id);else maps[kind].set(id,copy(r.value))}else if(kind==='boards'){next.boards[id][Number(q)-1]=copy(r.value)}else if(key==='routine-order')order=r.value}
  for(let kind of ['tasks','routines','logs'])next[kind]=[...maps[kind].values()];if(order){let rank=new Map(order.map((id,i)=>[id,i]));next.routines.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity)||a.id.localeCompare(b.id))}let ids=new Set(next.routines.map(x=>x.id));next.logs=next.logs.filter(l=>ids.has(l.routineId));next.exampleLoaded=next.tasks.some(x=>x.example)||next.routines.some(x=>x.example);return next}
-let syncMeta=null,syncMirror=null,driveToken='',driveExpiry=0,driveEmail='',driveBusy=false,driveStatus='Google Drive 미연결',driveLast='',driveNext=0,driveErrors=0,driveSeen=new Map(),driveUploaded='',driveOwnId='',driveClient=null,driveGeneration=0,driveVerified=false,driveConnecting=false,drivePaused=false;
+let syncMeta=null,syncMirror=null,driveToken='',driveExpiry=0,driveEmail='',driveBusy=false,driveStatus='Google Drive 미연결',driveLast='',driveNext=0,driveErrors=0,driveSeen=new Map(),driveUploaded='',driveOwnId='',driveClient=null,driveGeneration=0,driveVerified=false,driveConnecting=false,drivePaused=false,driveRestoring=false,driveResumeRetryAt=0;
+/* Only the short-lived, previously verified access token is kept in a separate
+   local IndexedDB key. Never include credentials in state, backups or Drive files. */
+const DRIVE_SESSION_KEY='drive-session-v1';
+function validDriveSession(v,account,nowMs=Date.now()){return !!account&&!!v&&v.account===account&&typeof v.token==='string'&&v.token.length>0&&Number.isFinite(v.expiry)&&v.expiry>nowMs&&v.expiry<=nowMs+3600000}
+function clearDriveSession(){if(Repo.db)Repo.clearDriveSession().catch(()=>{})}
+async function restoreDriveSession(){
+ if(!storageReady||blocked||drivePaused||!syncMeta?.account||driveVerified||driveConnecting||driveRestoring)return;
+ driveRestoring=true;let gen=driveGeneration;
+ try{
+  let cached=await Repo.loadDriveSession();
+  if(gen!==driveGeneration||drivePaused)return;
+  if(!validDriveSession(cached,syncMeta.account)){clearDriveSession();driveResumeRetryAt=0;driveToken='';driveExpiry=0;driveState('Google Drive 재연결 필요 · 기기에 저장 중');return}
+  driveConnecting=true;driveState('Google Drive 연결 확인 중…');
+  await verifyDriveToken(cached.token,cached.expiry,true);
+ }catch(e){if(gen===driveGeneration){driveConnecting=false;driveState('Google Drive 재연결 필요 · 기기에 저장 중')}}
+ finally{driveRestoring=false;driveRefreshUI()}
+}
 function driveConnected(){return !!driveToken&&Date.now()<driveExpiry}
 function driveActive(){return driveVerified&&driveConnected()}
 function driveRemembered(){return typeof syncMeta?.accountEmail==='string'?syncMeta.accountEmail:''}
 function driveRequestOptions(choose=false){let hint=driveRemembered();return !choose&&hint?{prompt:'',login_hint:hint}:{prompt:'select_account'}}
 function driveButtonLabel(){return driveConnecting?'연결 중…':driveActive()?'연결 해제':syncMeta?.account?'재연결':'Google 계정 연결'}
-function driveNeedsResume(){return !!syncMeta?.account&&!drivePaused&&!driveActive()}
+function driveNeedsResume(){return !!syncMeta?.account&&!drivePaused&&!driveActive()&&!driveRestoring&&!driveConnecting&&!driveResumeRetryAt}
 function driveRefreshUI(){
  let box=$('#driveStatus');if(box)box.textContent=driveStatus;
  let last=$('#driveLast');if(last)last.textContent=driveLast||'아직 없음';
@@ -625,11 +654,12 @@ function driveRefreshUI(){
 }
 function driveState(t){driveStatus=t;driveRefreshUI()}
 function driveAccountHTML(){return '<div class="account-box" id="driveStatus">'+esc(driveStatus)+'</div>'+setting('Google Drive 연결','<span id="driveRemembered">'+esc(driveRemembered()||'각 기기의 동일한 Google 계정으로 연결')+'</span>','<button class="btn" data-act="drive-connect" id="driveConnect" '+(driveConnecting?'disabled':'')+'>'+driveButtonLabel()+'</button>')+'<button class="btn ghost" id="driveChoose" data-act="drive-choose" '+(!driveRemembered()||driveActive()?'hidden':'')+(driveConnecting?' disabled':'')+'>계정 다시 선택</button>'+setting('자동 동기화 간격','앱이 열려 있는 동안 자동 확인',sel('syncInterval',[[5,'5초'],[10,'10초'],[30,'30초'],[60,'60초']]))+setting('마지막 동기화','<span id="driveLast">'+esc(driveLast||'아직 없음')+'</span>',btn('drive-sync-now','지금 동기화'))}
-function driveDisconnect(){driveGeneration++;driveVerified=false;driveConnecting=false;driveToken='';driveExpiry=0;driveEmail='';driveSeen.clear();driveUploaded='';driveOwnId='';driveState(drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta?.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결')}
+function driveDisconnect(){clearDriveSession();driveResumeRetryAt=0;driveGeneration++;driveVerified=false;driveConnecting=false;driveToken='';driveExpiry=0;driveEmail='';driveSeen.clear();driveUploaded='';driveOwnId='';driveState(drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta?.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결')}
 async function pauseDrive(){drivePaused=true;driveDisconnect();let generation=driveGeneration;await saveChain;if(generation!==driveGeneration||blocked||!syncMeta)return;await enqueue(null,{...syncMeta,paused:true})}
 function driveReady(){return typeof google!=='undefined'&&google.accounts?.oauth2}
 function connectDrive(choose=false){
- if(driveConnecting)return;
+ if(driveConnecting||driveRestoring)return;
+ driveResumeRetryAt=0;
  if(driveActive()){if(confirm('Google Drive 동기화를 중지할까요? 기기의 데이터는 유지됩니다.'))pauseDrive();return}
  if(!storageReady||blocked){notify('먼저 기기 저장소 상태를 확인하세요.');return}
  if(!driveReady()){notify('Google 연결 모듈이 아직 준비되지 않았습니다. 인터넷 연결 후 다시 시도하세요.');return}
@@ -640,8 +670,37 @@ function connectDrive(choose=false){
  }catch(e){if(request===driveGeneration){driveConnecting=false;driveState('Google 연결을 열지 못했습니다. 다시 시도하세요.')}}
 }
 async function driveFetch(path,opts={},generation=driveGeneration){if(generation!==driveGeneration||!driveConnected())throw Error('Google 계정을 다시 연결하세요.');let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{let res=await fetch('https://www.googleapis.com/'+path,{...opts,signal:controller.signal,headers:{...(opts.headers||{}),Authorization:'Bearer '+driveToken}});if(generation!==driveGeneration)throw Error('연결이 변경되었습니다.');if(res.status===401){driveDisconnect();throw Error('Google 인증 만료 · 계정을 다시 연결하세요.')}if(!res.ok)throw Error('Drive API 오류 ('+res.status+')');if(res.status===204)return {};return await res.json()}finally{clearTimeout(timer)}}
-async function handleDriveToken(response){if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,DRIVE_SCOPE)){driveConnecting=false;driveState('Google 연결을 완료하지 못했습니다. 다시 시도하거나 계정을 다시 선택하세요.');return}
- let generation=++driveGeneration;driveVerified=false;driveToken=response.access_token;driveExpiry=Date.now()+Number(response.expires_in||3600)*1000-30000;driveState('Google 계정 확인 중…');try{let about=await driveFetch('drive/v3/about?fields=user(permissionId,emailAddress)',{},generation);let user=about.user;if(!user?.permissionId)throw Error('Google 계정 식별 실패');await saveChain;if(generation!==driveGeneration)return;if(blocked||!syncMeta)throw Error('기기 데이터 저장 실패');if(syncMeta.account&&syncMeta.account!==user.permissionId){driveDisconnect();driveState('기존 데이터와 연결된 다른 Google 계정입니다. 기존 계정으로 다시 연결하세요.');return}if(!syncMeta.account&&!confirm('이 Google 계정의 Drive와 현재 기기 데이터를 병합하시겠습니까? 서로 다른 항목은 함께 유지됩니다.')){driveDisconnect();return}let rememberedEmail=typeof user.emailAddress==='string'?user.emailAddress:driveRemembered();if(syncMeta.account!==user.permissionId||driveRemembered()!==rememberedEmail||syncMeta.paused){await enqueue(null,{...syncMeta,account:user.permissionId,accountEmail:rememberedEmail,paused:false});if(blocked)throw Error('로컬 연결 정보 저장 실패')}if(generation!==driveGeneration)return;driveVerified=true;driveConnecting=false;drivePaused=false;driveEmail=rememberedEmail||'Google 계정';driveSeen.clear();driveUploaded='';driveOwnId='';driveErrors=0;driveNext=0;driveState('연결됨 · 동기화 준비');await driveTick(true)}catch(e){if(generation===driveGeneration){driveDisconnect();driveState('연결 실패 · '+e.message)}}}
+async function handleDriveToken(response){
+ if(response.error||!response.access_token||!google.accounts.oauth2.hasGrantedAllScopes(response,DRIVE_SCOPE)){driveConnecting=false;driveState('Google 연결을 완료하지 못했습니다. 다시 시도하거나 계정을 다시 선택하세요.');return}
+ let seconds=Number(response.expires_in||3600);if(!Number.isFinite(seconds)||seconds<=30){driveConnecting=false;driveState('Google 인증 유효기간이 올바르지 않습니다.');return}
+ await verifyDriveToken(response.access_token,Date.now()+Math.min(seconds,3600)*1000-30000,false);
+}
+async function verifyDriveToken(token,expiry,restoring){
+ let generation=++driveGeneration;driveVerified=false;driveToken=token;driveExpiry=expiry;
+ driveState('Google 계정 확인 중…');
+ try{
+  let about=await driveFetch('drive/v3/about?fields=user(permissionId,emailAddress)',{},generation);let user=about.user;
+  if(!user?.permissionId)throw Error('Google 계정 식별 실패');
+  await saveChain;if(generation!==driveGeneration)return;
+  if(blocked||!syncMeta)throw Error('기기 데이터 저장 실패');
+  if(syncMeta.account&&syncMeta.account!==user.permissionId){driveDisconnect();driveState('기존 데이터와 연결된 다른 Google 계정입니다. 기존 계정으로 다시 연결하세요.');return}
+  if(!syncMeta.account&&!confirm('이 Google 계정의 Drive와 현재 기기 데이터를 병합하시겠습니까? 서로 다른 항목은 함께 유지됩니다.')){driveDisconnect();return}
+  let rememberedEmail=typeof user.emailAddress==='string'?user.emailAddress:driveRemembered();
+  if(syncMeta.account!==user.permissionId||driveRemembered()!==rememberedEmail||syncMeta.paused){await enqueue(null,{...syncMeta,account:user.permissionId,accountEmail:rememberedEmail,paused:false});if(blocked)throw Error('로컬 연결 정보 저장 실패')}
+  if(generation!==driveGeneration)return;
+  driveVerified=true;driveConnecting=false;drivePaused=false;driveResumeRetryAt=0;driveEmail=rememberedEmail||'Google 계정';driveSeen.clear();driveUploaded='';driveOwnId='';driveErrors=0;driveNext=0;
+  if(!restoring){try{await Repo.saveDriveSession({account:user.permissionId,token:driveToken,expiry:driveExpiry})}catch{/* sync still works in memory */}}
+  if(generation!==driveGeneration)return;
+  driveState('연결됨 · 동기화 준비');await driveTick(true);
+ }catch(e){
+  if(generation!==driveGeneration)return;
+  if(restoring&&driveConnected()&&!blocked&&(e.name==='TypeError'||e.name==='AbortError'||/Drive API 오류 \((429|5\d\d)\)/.test(e.message))){
+   driveVerified=false;driveConnecting=false;driveResumeRetryAt=Date.now()+10000;driveState('연결 확인 대기 · 기기에 저장 중');
+  }else{driveDisconnect();driveState('연결 실패 · '+e.message)}
+ }
+}
+function retryDriveSession(){if(!driveResumeRetryAt||driveConnecting||driveRestoring||document.hidden||Date.now()<driveResumeRetryAt)return;driveResumeRetryAt=0;restoreDriveSession()}
+
 async function driveList(generation){let all=[],page='';do{let query=new URLSearchParams({q:"trashed = false and appProperties has { key='do4daily' and value='"+DRIVE_TAG+"' }",fields:'nextPageToken,files(id,version,appProperties,name)',pageSize:'1000',spaces:'drive'});if(page)query.set('pageToken',page);let data=await driveFetch('drive/v3/files?'+query,{},generation);all.push(...(data.files||[]));page=data.nextPageToken||''}while(page);return all}
 async function driveUpload(records,generation){let json=JSON.stringify({format:DRIVE_TAG,records});if(driveOwnId){await driveFetch('upload/drive/v3/files/'+encodeURIComponent(driveOwnId)+'?uploadType=media&fields=id,version',{method:'PATCH',headers:{'Content-Type':'application/json'},body:json},generation)}else{let boundary='d4d_'+uid().replace(/-/g,'');let metadata={name:'Do 4 Daily Sync '+state.deviceId.slice(0,8)+'.json',mimeType:'application/json',appProperties:{do4daily:DRIVE_TAG,device:state.deviceId}};let body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+json+'\r\n--'+boundary+'--';let made=await driveFetch('upload/drive/v3/files?uploadType=multipart&fields=id,version',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body},generation);driveOwnId=made.id;if(!driveOwnId)throw Error('Drive 파일 생성 확인 실패')}driveUploaded=json}
 async function driveTick(force=false){if(driveBusy||!storageReady||blocked||!syncMeta?.account||!driveVerified)return;if(!driveConnected()){if(driveToken){driveDisconnect();driveState('Google 인증 만료 · 다시 연결하세요.')}return}if(!force&&(document.hidden||Date.now()<driveNext))return;driveBusy=true;let generation=driveGeneration;try{await saveChain;if(generation!==driveGeneration||blocked)return;let files=await driveList(generation),remote={},seen=new Map(),own=files.filter(f=>f.appProperties?.device===state.deviceId).sort((a,b)=>a.id.localeCompare(b.id));driveOwnId=own[0]?.id||'';for(let f of files){let prev=driveSeen.get(f.id);if(prev&&prev.version===f.version){seen.set(f.id,prev);continue}let data=await driveFetch('drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media',{},generation);let records=syncDoc(data);seen.set(f.id,{version:f.version,records})}
@@ -658,6 +717,9 @@ async function driveTick(force=false){if(driveBusy||!storageReady||blocked||!syn
 const Repo={
  db:null,async open(){return new Promise((res,rej)=>{let req=indexedDB.open('Do4DailyLocal',1);req.onupgradeneeded=()=>{req.result.createObjectStore('main');req.result.createObjectStore('backups',{keyPath:'id'})};req.onsuccess=()=>{this.db=req.result;res()};req.onerror=()=>rej(req.error);req.onblocked=()=>rej(Error('다른 탭의 저장소 연결을 닫아 주세요.'))})},
  async load(){return new Promise((res,rej)=>{let tx=this.db.transaction('main'),r=tx.objectStore('main').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async loadDriveSession(){return new Promise((res,rej)=>{let r=this.db.transaction('main').objectStore('main').get(DRIVE_SESSION_KEY);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async saveDriveSession(value){return new Promise((res,rej)=>{let tx=this.db.transaction('main','readwrite');tx.objectStore('main').put(value,DRIVE_SESSION_KEY);tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>{}})},
+ async clearDriveSession(){return new Promise((res,rej)=>{let tx=this.db.transaction('main','readwrite');tx.objectStore('main').delete(DRIVE_SESSION_KEY);tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>{}})},
  async write(value,expected,backup=null){return new Promise((res,rej)=>{let tx=this.db.transaction(['main','backups'],'readwrite'),s=tx.objectStore('main'),r=s.get('state');let conflict=false;r.onsuccess=()=>{if((r.result?.revision??0)!==expected){conflict=true;tx.abort();return}s.put(value,'state');if(backup)tx.objectStore('backups').put(backup)};tx.oncomplete=()=>res();tx.onabort=()=>rej(Error(conflict?'다른 탭에서 데이터가 변경되었습니다. 내보내기 후 새로고침해 주세요.':'IndexedDB 저장 실패'));tx.onerror=()=>{} })},
  async backups(){return new Promise((res,rej)=>{let r=this.db.transaction('backups').objectStore('backups').getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  async putBackup(b){return new Promise((res,rej)=>{let tx=this.db.transaction('backups','readwrite');tx.objectStore('backups').put(b);tx.oncomplete=res;tx.onabort=()=>rej(tx.error);tx.onerror=()=>{} })},
@@ -755,7 +817,21 @@ function routineMenu(id){const r=state.routines.find(x=>x.id===id);if(!r)return;
 function record(id){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected);if(!c||selected>logicalToday())return;let m=metric(r,selected,c);if(c.mode==='check'){mutate(()=>{if(m.done){m.logs.forEach(l=>l.deletedAt=now())}else addLog(r,c,selected)},m.done?'달성 체크를 취소했습니다.':'실천 기록을 저장했습니다.',true)}else if(c.mode==='time'){if(m.logs.length){recordEditor(id)}else{if(selected!==logicalToday()){recordEditor(id);return}mutate(()=>addLog(r,c,selected),'현재 시간을 기록했습니다.',true)}}else recordEditor(id)}
 function recordEditor(id){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected)||currentConfig(r),m=metric(r,selected,c),a='data-id="'+esc(id)+'"';openSheet(esc(c.title)+' 기록','<p class="small muted">'+dateLabel(selected)+'</p>'+(c.mode==='number'?'<form id="recordForm" '+a+'>'+field('추가할 수량 ('+esc(c.unit)+')',inp('quantity','','required min="0" step="any" autofocus placeholder="0"','number'))+'<div class="bar"><strong>오늘 합계 '+esc(Math.round(m.total*1e6)/1e6)+' '+esc(c.unit)+'</strong><button class="btn primary" type="submit">기록 추가</button></div></form>':c.mode==='time'?'<form id="timeForm" '+a+'>'+field('직접 기록할 시간',inp('time',localTime(now()),'required','time'))+'<button class="btn primary" type="submit">기록 추가</button></form>':'')+'<h3 class="sectiontitle" style="margin:19px 0 6px">저장된 기록</h3>'+(m.logs.length?m.logs.map(l=>'<div class="record-row"><strong>'+esc(c.mode==='number'?l.quantity+' '+l.unit:localTime(l.recordedAt))+'</strong><span class="small muted">'+localTime(l.recordedAt)+'</span>'+btn('log-remove','삭제','data-id="'+esc(l.id)+'" data-routine="'+esc(id)+'"','btn danger')+'</div>').join(''):'<p class="muted small">아직 기록이 없습니다.</p>')+'<div class="sheet-actions">'+btn('routine-stats','통계 보기',a)+btn('close','닫기','','btn primary')+'</div>')}
 function stats(id,period='day',anchor=selected,unitChoice=null){let r=state.routines.find(x=>x.id===id);if(!r)return;let c=currentConfig(r),all=state.logs.filter(l=>l.routineId===id&&!l.deletedAt),units=[...new Set([c.unit,...all.filter(l=>l.mode==='number').map(l=>l.unit)])].filter(Boolean),unit=unitChoice||c.unit||units[0]||'';let numeric=c.mode==='number'||all.some(l=>l.mode==='number'),k=anchor,range=[];if(period==='day'){let first=weekStart(k);range=Array.from({length:7},(_,i)=>{let x=addDay(first,i);return {start:x,end:x,label:x.slice(5).replace('-','/')}})}else if(period==='week'){let first=addDay(weekStart(k),-21);range=Array.from({length:4},(_,i)=>{let x=addDay(first,i*7);return {start:x,end:addDay(x,6),label:x.slice(5).replace('-','/')+'~'}})}else{let d=dateObj(k);range=Array.from({length:6},(_,i)=>{let x=new Date(d.getFullYear(),d.getMonth()-5+i,1,12);return {start:dateKey(x),end:dateKey(new Date(x.getFullYear(),x.getMonth()+1,0,12)),label:(x.getMonth()+1)+'월'}})}let data=range.map(x=>({...x,value:all.filter(l=>l.date>=x.start&&l.date<=x.end&&(numeric?l.mode==='number'&&l.unit===unit:l.mode!=='number')).reduce((n,l)=>n+(numeric?l.quantity:1),0)})),max=Math.max(...data.map(x=>x.value),1);let month=dateObj(k),start=dateKey(new Date(month.getFullYear(),month.getMonth(),1,12)),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),first=weekStart(start),offset=Math.round((dateObj(start)-dateObj(first))/86400000);let span=Math.ceil((offset+days)/7)*7;let wd=state.settings.weekStart==='mon'?['월','화','수','목','금','토','일']:['일','월','화','수','목','금','토'];let attrs='data-id="'+esc(id)+'" data-period="'+period+'" data-anchor="'+anchor+'" data-unit="'+esc(unit)+'"';openSheet(esc(c.icon)+' '+esc(c.title)+' 통계','<div class="bar">'+btn('stats-prev','‹',attrs,'iconbtn')+'<strong>'+month.getFullYear()+'년 '+(month.getMonth()+1)+'월</strong>'+btn('stats-next','›',attrs,'iconbtn')+'</div><div class="daygrid">'+wd.map(w=>'<span class="dow">'+w+'</span>').join('')+Array.from({length:span},(_,i)=>{let x=addDay(first,i),cc=cfgScheduled(r,x),m=cc?metric(r,x,cc):null,st=x>logicalToday()||!m?'':m.done?'complete':m.logs.length?'partial':cc.repeat!=='weekly'&&x<logicalToday()?'miss':'';return '<div class="datecell '+st+(dateObj(x).getMonth()!==month.getMonth()?' outmonth':'')+'"><span class="daynum">'+dateObj(x).getDate()+'</span></div>'}).join('')+'</div><div class="bar" style="margin-top:14px"><strong>기간별 '+(numeric?'수량':'실천 횟수')+'</strong><div class="seg">'+[['day','일별'],['week','주별'],['month','월별']].map(([v,l])=>'<button data-act="stats-period" '+attrs+' data-value="'+v+'" class="'+(period===v?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+(numeric&&units.length>1?'<div class="field"><label>단위 선택</label><select data-ui="stats-unit" '+attrs+'>'+options(units.map(x=>[x,x]),unit)+'</select></div>':'')+'<div class="chart" aria-label="기간별 막대그래프">'+data.map(x=>'<div class="chart-col"><span class="chart-val">'+Math.round(x.value*1e6)/1e6+'</span><div class="chart-bar" style="height:'+Math.max(x.value?3:0,x.value/max*110)+'px"></div><span class="chart-label">'+x.label+'</span></div>').join('')+'</div><div class="small muted">합계 '+Math.round(data.reduce((n,x)=>n+x.value,0)*1e6)/1e6+' '+esc(numeric?unit:'회')+'</div>'+(all.some(l=>l.mode==='time')?'<h3 class="sectiontitle" style="margin-top:18px">시간 기록</h3>'+all.filter(l=>l.mode==='time'&&l.date.slice(0,7)===k.slice(0,7)).sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt)).map(l=>'<div class="record-row">'+esc(l.date)+'<strong>'+localTime(l.recordedAt)+'</strong></div>').join(''):'')+'<div class="sheet-actions">'+btn('close','닫기','','btn primary')+'</div>')}
-function editQuad(qid){let q=state.boards[tab].find(q=>q.id===qid);openSheet('사분면 '+qid+' 편집','<form id="quadForm" data-q="'+qid+'">'+field('제목',inp('title',q.title,'required maxlength="80"'))+field('색상',inp('color',q.color,'','color')+'<div class="swatches">'+PALETTE.map(c=>'<button type="button" class="swatch '+(q.color===c?'active':'')+'" style="--sw:'+c+'" data-act="color" data-value="'+c+'" aria-label="'+c+'">'+(q.color===c?'✓':'')+'</button>').join('')+'</div>')+field('아이콘',inp('icon',q.icon,'maxlength="16" required')+emojiButtons(q.icon))+(qid===4?'<p class="notice">제목을 바꾸어도 이 사분면은 Inbox로 유지됩니다.</p>':'')+formActions()+'</form>')}
+function paletteHex(h,s,l){s/=100;l/=100;let a=s*Math.min(l,1-l);let channel=n=>{let k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+channel(0)+channel(8)+channel(4)}
+const QUAD_PALETTE=Array.from({length:9},(_,row)=>Array.from({length:12},(_,col)=>paletteHex(col*30,[60,72,84,90,92,90,82,70,62][row],[92,82,72,62,52,43,34,25,16][row]))).flat().concat(Array.from({length:12},(_,i)=>paletteHex(0,0,Math.round(100-i*100/11))));
+function quadColorPalette(color){
+ color=highlightColor(color);
+ let cell=c=>'<button type="button" class="quad-color-cell'+(color===c?' active':'')+'" style="--sw:'+c+'" data-act="color" data-value="'+c+'" aria-label="색상 '+c+'" aria-pressed="'+(color===c)+'">'+(color===c?'✓':'')+'</button>';
+ return '<div class="quad-color-preview"><span class="quad-preview-dot" id="quadPreviewDot" style="--sw:'+color+'"></span><label for="quadHex">선택 색상</label><input id="quadHex" name="color" value="'+color+'" spellcheck="false" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="선택 색상 코드"></div><div class="quad-preset-row" aria-label="기본 색상">'+PALETTE.map(cell).join('')+'</div><div class="quad-color-grid" aria-label="전체 색상 팔레트">'+QUAD_PALETTE.map(cell).join('')+'</div>';
+}
+function updateQuadColor(f,color){
+ if(!/^#[0-9a-fA-F]{6}$/.test(color))return;
+ color=color.toLowerCase();f.elements.color.value=color;
+ f.querySelector('#quadPreviewDot').style.setProperty('--sw',color);
+ $$('.quad-color-cell',f).forEach(x=>{let active=x.dataset.value===color;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));x.textContent=active?'✓':''});
+}
+document.addEventListener('input',e=>{if(e.target.id==='quadHex')updateQuadColor(e.target.closest('form'),e.target.value)});
+function editQuad(qid){let q=state.boards[tab].find(q=>q.id===qid);openSheet('사분면 '+qid+' 편집','<form id="quadForm" data-q="'+qid+'">'+field('제목',inp('title',q.title,'required maxlength="80"'))+'<div class="field"><label>색상</label>'+quadColorPalette(q.color)+'</div>'+field('아이콘',inp('icon',q.icon,'maxlength="16" required')+emojiButtons(q.icon))+(qid===4?'<p class="notice">제목을 바꾸어도 이 사분면은 Inbox로 유지됩니다.</p>':'')+formActions()+'</form>')}
 function newTask(){openSheet('새 할 일','<form id="newTaskForm">'+field('할 일 제목',inp('title','','maxlength="250" required autofocus placeholder="해야 할 일을 입력하세요"'))+'<p class="notice">등록 후 자동으로 '+boardTitles[tab]+'의 제4사분면 Inbox에 들어갑니다.</p>'+formActions('Inbox에 추가')+'</form>');setTimeout(()=>$('#newTaskForm input')?.focus(),50)}
 function subHTML(){return taskDraft.subtasks.map(s=>'<div class="subrow" data-sub="'+esc(s.id)+'"><input type="checkbox" class="check" data-sub-check="'+esc(s.id)+'" '+(s.done?'checked':'')+' aria-label="세부 항목 완료"><input type="text" maxlength="250" data-sub-title="'+esc(s.id)+'" value="'+esc(s.title)+'" aria-label="세부 항목 제목"><button type="button" class="handle" data-drag="sub" data-id="'+esc(s.id)+'" aria-label="세부 항목 순서 변경" title="드래그하여 순서 변경">≡</button><button type="button" class="remove" data-act="sub-remove" data-id="'+esc(s.id)+'" aria-label="세부 항목 삭제">×</button></div>').join('')}
 function flagIcon(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h2v19H5zM7 4h13l-3 5 3 5H7z"/></svg>'}
@@ -806,7 +882,7 @@ $('#sheet').addEventListener('compositionend',e=>{let el=e.target;if(taskDraft&&
 $('#sheet').addEventListener('change',e=>{let el=e.target;if(el.closest?.('#routineForm')&&['highlightColor','highlight','slot'].includes(el.name))updateHighlightPreview();if(el.dataset.ui==='repeat'){ $('#repeatDays').hidden=el.value!=='days';$('#weeklyTarget').hidden=el.value!=='weekly'}else if(el.dataset.ui==='mode'){ $('#checkFields').hidden=el.value!=='check';$('#numberFields').hidden=el.value!=='number';$('#timeFields').hidden=el.value!=='time'}else if(el.dataset.ui==='stats-unit'){stats(el.dataset.id,el.dataset.period,el.dataset.anchor,el.value)}else if(el.dataset.subCheck&&taskDraft){let s=taskDraft.subtasks.find(x=>x.id===el.dataset.subCheck);s.done=el.checked;$('#subCount').textContent=taskDraft.subtasks.filter(x=>x.done).length+'/'+taskDraft.subtasks.length+' 완료';updateTaskProgress();commitTaskDraft()}else if(taskDraft&&el.closest?.('#taskForm')&&['due','done'].includes(el.name)){commitTaskDraft();if(el.name==='due'&&!$('#taskDateCalendar').hidden)showTaskCalendar(taskDraft.due||dateKey(new Date()))}});
 $('#sheet').addEventListener('submit',e=>{e.preventDefault();let f=e.target,fd=new FormData(f),g=k=>String(fd.get(k)||'').trim(),id=f.dataset.id;
  if(f.id==='routineForm'){let title=g('title');if(!title){notify('루틴 이름을 입력하세요.');return}let weekdays=fd.getAll('weekday').map(Number);if(g('repeat')==='days'&&!weekdays.length){notify('요일을 하나 이상 선택하세요.');return}if(g('mode')==='number'&&!g('unit')){notify('단위를 입력하세요.');return}let c=routineConfig({title,icon:g('icon')||'🌱',repeat:g('repeat'),weekdays,weeklyTarget:Number(g('weeklyTarget')),mode:g('mode'),unit:g('unit'),target:Number(g('target')),count:Number(g('count')),slot:g('slot'),tag:g('tag'),highlight:fd.has('highlight'),highlightColor:highlightColor(g('highlightColor')),importance:g('importance'),alarm:fd.has('alarm'),alarmTime:g('alarmTime')||'08:00',start:g('start')});closeSheet();mutate(()=>{if(id){let r=state.routines.find(x=>x.id===id);let effect=logicalToday();r.versions=r.versions.filter(x=>x.effective!==effect);r.versions.push({...c,effective:effect,versionId:uid()})}else state.routines.push(makeRoutine(c))},'루틴을 저장했습니다.',true)}
- else if(f.id==='quadForm'){let q=state.boards[tab].find(x=>x.id===Number(f.dataset.q));if(!g('title'))return;let v={title:g('title'),color:g('color'),icon:g('icon')||'•'};closeSheet();mutate(()=>Object.assign(q,v),'사분면을 변경했습니다.',true)}
+ else if(f.id==='quadForm'){let q=state.boards[tab].find(x=>x.id===Number(f.dataset.q));if(!g('title'))return;if(!/^#[0-9a-fA-F]{6}$/.test(g('color')))return;let v={title:g('title'),color:g('color').toLowerCase(),icon:g('icon')||'•'};closeSheet();mutate(()=>Object.assign(q,v),'사분면을 변경했습니다.',true)}
  else if(f.id==='newTaskForm'){let title=g('title');if(!title)return;closeSheet();mutate(()=>state.tasks.push(makeTask(title,tab,4,Math.max(0,...activeTasks(tab,4).map(t=>t.rank))+1024)),'Inbox에 추가했습니다.',true)}
  else if(f.id==='taskForm'){commitTaskDraft()}
  else if(f.id==='recordForm'||f.id==='timeForm'){let r=state.routines.find(x=>x.id===id),c=cfgScheduled(r,selected)||currentConfig(r);let q=Number(g('quantity')),iso=now();if(f.id==='recordForm'&&(!g('quantity')||!Number.isFinite(q)||q<0||q>1e12)){notify('올바른 수량을 입력하세요.');return}if(f.id==='timeForm'){let d=dateObj(selected),[h,m]=g('time').split(':').map(Number);d.setHours(h,m,0,0);iso=d.toISOString();q=1}mutate(()=>addLog(r,c,selected,q,iso),'기록을 추가했습니다.',true);recordEditor(id)}
@@ -851,7 +927,7 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  case 'routine-emoji-category':emojiCategory=b.dataset.category;renderEmojiResults();break;
  case 'highlight-preset':{let f=$('#routineForm');if(f){f.elements.highlightColor.value=highlightColor(b.dataset.color);updateHighlightPreview()}break}
  case 'emoji':{let f=b.closest('form');f.elements.icon.value=b.dataset.value;$$('.emoji-grid button',f).forEach(x=>x.classList.toggle('active',x===b));break}
- case 'color':{let f=b.closest('form');f.elements.color.value=b.dataset.value;$$('.swatch',f).forEach(x=>{x.classList.toggle('active',x===b);x.textContent=x===b?'✓':''});break}
+ case 'color':{let f=b.closest('form');if(f?.id==='quadForm')updateQuadColor(f,b.dataset.value);break}
  case 'task-open':taskOpen(id);break;
  case 'sub-add':{if(!taskDraft)break;let el=$('#taskForm').elements.subAdd,title=el.value.trim();if(!title){el.focus();break}taskDraft.subtasks.push({id:uid(),title,done:false});el.value='';updateSubs();el.focus();break}
  case 'sub-remove':taskDraft.subtasks=taskDraft.subtasks.filter(s=>s.id!==id);updateSubs();break;
@@ -957,12 +1033,12 @@ document.addEventListener('pointerdown',e=>{if(tab==='routine'&&e.target.closest
 document.addEventListener('pointerup',e=>{if(!weekSwipe||weekSwipe.pid!==e.pointerId)return;let dx=e.clientX-weekSwipe.x,dy=e.clientY-weekSwipe.y;weekSwipe=null;if(Math.abs(dx)>37&&Math.abs(dx)>Math.abs(dy)*1.35){ignoreWeekClickUntil=Date.now()+400;selected=addDay(selected,dx<0?7:-7);render()}});
 document.addEventListener('pointercancel',()=>{weekSwipe=null});
 document.addEventListener('keydown',e=>{if(tab==='routine'&&e.target.closest?.('#weekStrip')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=addDay(selected,e.key==='ArrowLeft'?-7:7);render();$('.week-day.sel')?.focus()}});
-async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}syncMeta=v?._sync?.version===1?v._sync:seedSync(state);syncMirror=syncProjection(state);drivePaused=!!syncMeta.paused;driveStatus=drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결';storageReady=true;status('기기 저장 완료');if(!v||!v._sync)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;render();showInstallGuide()}
+async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}syncMeta=v?._sync?.version===1?v._sync:seedSync(state);syncMirror=syncProjection(state);drivePaused=!!syncMeta.paused;driveStatus=drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결';storageReady=true;status('기기 저장 완료');if(!v||!v._sync)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;if(syncMeta?.account&&!drivePaused&&!blocked)restoreDriveSession();render();showInstallGuide()}
 init();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyBackup()});
 setInterval(()=>{if(!document.hidden)dailyBackup()},60000);
-setInterval(()=>{if(!document.hidden)driveTick()},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){driveNext=0;driveTick(true)}});
+setInterval(()=>{if(!document.hidden){retryDriveSession();driveTick()}},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){driveNext=0;retryDriveSession();driveTick(true)}});
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>if((location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")&&"serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA cache unavailable",e))}</script></body></html>
