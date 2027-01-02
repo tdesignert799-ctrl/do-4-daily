@@ -257,6 +257,7 @@ html.settings-view .site-header{height:52px}
 .board-view .task-row{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .board-view .task-row .task-title{cursor:grab}
 .board-view .task-row.drag-source{visibility:hidden;opacity:1}
+.board-view .task-row.drag-ready{background:color-mix(in srgb,var(--q) 12%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--q) 35%,transparent)}
 .board-view .task-lift{position:fixed!important;z-index:9999;pointer-events:none!important;touch-action:none;box-sizing:border-box;margin:0!important;transform:none!important;transition:none!important;box-shadow:0 4px 15px #0002;cursor:grabbing;opacity:1!important;visibility:visible!important}
 .task-lift *{pointer-events:none!important}
 #installDialog{inset:0;margin:auto;width:min(90vw,370px);max-height:85dvh;border-radius:18px;padding:24px;box-shadow:0 12px 48px #0003;text-align:center}
@@ -308,7 +309,7 @@ html.settings-view .site-header{height:52px}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.2.7',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.2.8',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1032,7 +1033,8 @@ function showDrop(x,y){clearDrop();let t=dropTarget(x,y,drag.type);if(t){t.list.
 let suppressTaskClickUntil=0;
 function movedEnough(x,y,startX,startY){return Math.hypot(x-startX,y-startY)>=6}
 function taskLiftPosition(x,y,offsetX,offsetY){return {left:x-offsetX,top:y-offsetY}}
-function taskTouchIntent(dx,dy,elapsed){return elapsed<180&&Math.abs(dy)>Math.abs(dx)*1.2?'scroll':'drag'}
+const TASK_TOUCH_HOLD_MS=1000;
+function taskTouchIntent(dx,dy,elapsed){return elapsed>=TASK_TOUCH_HOLD_MS?'drag':Math.abs(dy)>=Math.abs(dx)?'scroll':'cancel'}
 document.addEventListener('click',e=>{if(suppressTaskClickUntil>Date.now()&&e.detail!==0){suppressTaskClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{
  if(e.button!==0||drag||e.isPrimary===false)return;
@@ -1045,10 +1047,11 @@ document.addEventListener('pointerdown',e=>{
  let r=row.getBoundingClientRect();
  drag={type,id,row,h,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null,origin:r,offsetX:e.clientX-r.left,offsetY:e.clientY-r.top,started:Date.now(),touch:e.pointerType==='touch',intent:null,list:type==='task'?row.closest('.q-list'):null,startScroll:type==='task'?(row.closest('.q-list')?.scrollTop||0):0};
  h.setPointerCapture(e.pointerId);e.preventDefault();
+ if(type==='task'&&drag.touch){let d=drag;d.holdTimer=setTimeout(()=>{if(drag===d&&!d.intent&&!d.ghost)d.row.classList.add('drag-ready')},TASK_TOUCH_HOLD_MS)}
 });
 function liftTask(d){
  let ghost=d.row.cloneNode(true),quad=d.row.closest('.quad');
- ghost.classList.remove('drag-source','drag-before','drag-after');ghost.classList.add('task-lift');ghost.removeAttribute('data-task');ghost.removeAttribute('data-drag-row');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
+ ghost.classList.remove('drag-source','drag-before','drag-after','drag-ready');ghost.classList.add('task-lift');ghost.removeAttribute('data-task');ghost.removeAttribute('data-drag-row');ghost.setAttribute('aria-hidden','true');ghost.inert=true;
  let r=d.origin;
  ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';ghost.style.minHeight=r.height+'px';ghost.style.maxWidth='none';
  ghost.style.setProperty('--q',getComputedStyle(quad).getPropertyValue('--q'));
@@ -1057,8 +1060,12 @@ function liftTask(d){
 }
 document.addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.pid)return;
- if(!drag.ghost&&!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;
- if(drag.type==='task'&&drag.touch&&!drag.ghost){if(!drag.intent)drag.intent=taskTouchIntent(e.clientX-drag.x,e.clientY-drag.y,Date.now()-drag.started);if(drag.intent==='scroll'){if(drag.list)drag.list.scrollTop=drag.startScroll-(e.clientY-drag.y);e.preventDefault();return}}
+ if(drag.type==='task'&&drag.touch&&!drag.ghost){
+  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.intent){if(!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;drag.intent=taskTouchIntent(dx,dy,Date.now()-drag.started);clearTimeout(drag.holdTimer);drag.row.classList.remove('drag-ready')}
+  if(drag.intent==='scroll'){if(drag.list)drag.list.scrollTop=drag.startScroll-dy;e.preventDefault();return}
+  if(drag.intent==='cancel'){e.preventDefault();return}
+ }else if(!drag.ghost&&!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;
 
  if(!drag.ghost){
   if(drag.type==='task')drag.ghost=liftTask(drag);
@@ -1075,11 +1082,11 @@ document.addEventListener('pointermove',e=>{
 function endDrag(e,cancel=false){
  if(!drag||e.pointerId!==drag.pid)return;
  let d=drag,t=!cancel&&d.ghost?dropTarget(e.clientX,e.clientY,d.type):null;
- drag=null;d.ghost?.remove();d.row.classList.remove('drag-source');clearDrop();if(d.h.hasPointerCapture(e.pointerId))d.h.releasePointerCapture(e.pointerId);
+ drag=null;clearTimeout(d.holdTimer);d.ghost?.remove();d.row.classList.remove('drag-source','drag-ready');clearDrop();if(d.h.hasPointerCapture(e.pointerId))d.h.releasePointerCapture(e.pointerId);
  if(d.type==='task'){
   if(!cancel)suppressTaskClickUntil=Date.now()+500;
-  if(cancel||d.intent==='scroll')return;
-  if(!d.ghost){if(!movedEnough(e.clientX,e.clientY,d.x,d.y))taskOpen(d.id);return}
+  if(cancel||d.intent==='scroll'||d.intent==='cancel')return;
+  if(!d.ghost){if((!d.touch||Date.now()-d.started<TASK_TOUCH_HOLD_MS)&&!movedEnough(e.clientX,e.clientY,d.x,d.y))taskOpen(d.id);return}
   if(t)mutate(()=>moveTask(d.id,t.board,t.q,t.id,t.after),'할 일을 이동했습니다.',true);return;
  }
  if(!t)return;
