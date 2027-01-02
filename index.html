@@ -42,7 +42,7 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
 .week-day.sel .week-num{outline:1px solid #73a98a;outline-offset:1px}
 .week-day.today .week-num{font-weight:900;box-shadow:inset 0 -2px 0 #73a98a}
 .compact-routines{margin-top:8px;margin-bottom:60px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}
-.compact-routines .routine-row{display:grid;grid-template-columns:22px minmax(60px,calc(20% - 22px)) minmax(0,1fr) minmax(55px,auto);gap:0;align-items:stretch;padding:0;min-height:48px;margin:0;border-bottom:1px solid var(--line)}
+.compact-routines .routine-row{display:grid;grid-template-columns:22px clamp(5.75rem,23%,9rem) minmax(0,1fr) minmax(55px,auto);gap:0;align-items:stretch;padding:0;min-height:48px;margin:0;border-bottom:1px solid var(--line)}
 .compact-routines .routine-row:last-child{border-bottom:0}
 .routine-index{display:grid;place-items:center;min-width:0;background:var(--panel);color:#717a75;font-size:10px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums;user-select:none;pointer-events:none}
 .dark .routine-index{color:#a0aaa3}
@@ -57,7 +57,7 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
 .compact-routines .record-empty-check{display:inline-block;width:19px;height:19px;border:1.3px solid #b8bdbb;border-radius:4px;vertical-align:middle;box-sizing:border-box;opacity:.75}
 .compact-routines .record-btn:focus-visible .record-empty-check{border-color:#858e89;opacity:1}
 .compact-routines .record-btn .record-value{display:block;font-size:.71rem;line-height:1.2;margin-top:3px;font-weight:700}
-.compact-routines .routine-row.sorting{grid-template-columns:22px 30px minmax(50px,calc(17% - 22px)) minmax(0,1fr) 64px}
+.compact-routines .routine-row.sorting{grid-template-columns:22px 30px clamp(5.5rem,22%,8rem) minmax(0,1fr) 64px}
 .compact-routines .routine-row.sorting .routine-slot{padding-left:5px}
 .routine-sort-handle{align-self:stretch;min-width:30px;border-right:1px solid var(--line)}
 .routine-sort-keys{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;border-left:1px solid var(--line)}
@@ -73,12 +73,12 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
   .routine-tools{gap:1px}
   .week-strip{padding-bottom:5px}
   .compact-routines{margin-top:7px}
-  .compact-routines .routine-row{min-height:46px;grid-template-columns:22px minmax(48px,calc(21% - 22px)) minmax(0,1fr) minmax(50px,auto)}
+  .compact-routines .routine-row{min-height:46px;grid-template-columns:22px clamp(5.4rem,24%,8rem) minmax(0,1fr) minmax(50px,auto)}
   .compact-routines .record-btn{min-height:46px;min-width:50px;max-width:82px;padding:5px 6px}
   .compact-routines .routine-name{padding:7px;gap:6px}
   .routine-slot{padding:6px;font-size:.7rem}
   .compact-routines .r-name{font-size:.86rem}
-  .compact-routines .routine-row.sorting{grid-template-columns:22px 29px minmax(42px,calc(15% - 22px)) minmax(0,1fr) 60px}
+  .compact-routines .routine-row.sorting{grid-template-columns:22px 29px clamp(5.4rem,24%,8rem) minmax(0,1fr) 60px}
 }
 
 /* Routine editor: independent search picker, seven highlights and custom colour. */
@@ -346,8 +346,8 @@ html.board-view .fab{width:46px;height:46px;border-radius:13px;background:color-
 html.board-view .fab:focus-visible,html.board-view .fab:hover{background:#19734f}
 @media(max-width:720px){html.board-view .board{height:calc(100dvh - 225px)}html.board-view .fab{width:44px;height:44px;bottom:80px;right:12px}}
 @media(max-height:580px){html.board-view .board{min-height:0;grid-template-rows:repeat(2,minmax(72px,1fr))}}
-/* Brief, local-only encouragement. The navigation overlay never intercepts taps or covers the list. */
-#praiseBanner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 24px);width:max-content;padding:10px 18px;border-radius:14px;background:rgba(211,242,224,.88);color:#194734;border:1px solid rgba(115,187,151,.45);box-shadow:0 3px 14px #173f2820;font-size:.92rem;font-weight:700;text-align:center;line-height:1.35;pointer-events:none;z-index:2}
+/* Brief, local-only encouragement, floating just above navigation without intercepting taps. */
+#praiseBanner{position:absolute;left:50%;top:-32px;transform:translate(-50%,-50%);max-width:calc(100% - 24px);width:max-content;padding:10px 18px;border-radius:14px;background:rgba(211,242,224,.88);color:#194734;border:1px solid rgba(115,187,151,.45);box-shadow:0 3px 14px #173f2820;font-size:.92rem;font-weight:700;text-align:center;line-height:1.35;pointer-events:none;z-index:2}
 #praiseBanner[hidden]{display:none}
 #praiseBanner.praise-playing{animation:praisePulse 1.5s ease both}
 @keyframes praisePulse{0%{opacity:0;transform:translate(-50%,-40%)}8%,65%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
@@ -367,7 +367,7 @@ html.board-view .fab:focus-visible,html.board-view .fab:hover{background:#19734f
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.4.6',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.4.7',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
