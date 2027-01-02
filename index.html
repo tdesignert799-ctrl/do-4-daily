@@ -325,7 +325,7 @@ html.tab-swipe-active{user-select:none;-webkit-user-select:none}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.3.3',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.3.4',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1079,7 +1079,7 @@ function showDrop(x,y){clearDrop();let t=dropTarget(x,y,drag.type);if(t){t.list.
 let suppressTaskClickUntil=0, suppressTabSwipeClickUntil=0;
 function movedEnough(x,y,startX,startY){return Math.hypot(x-startX,y-startY)>=6}
 function taskLiftPosition(x,y,offsetX,offsetY){return {left:x-offsetX,top:y-offsetY}}
-const TASK_TOUCH_HOLD_MS=1000;
+const TASK_TOUCH_HOLD_MS=600;
 function taskReadyHaptic(d){if(d.hapticDone)return;d.hapticDone=true;try{if(typeof navigator.vibrate==='function')navigator.vibrate(50)}catch{}}
 function taskTouchIntent(dx,dy,elapsed){return elapsed>=TASK_TOUCH_HOLD_MS?'drag':Math.abs(dy)>=Math.abs(dx)?'scroll':'cancel'}
 document.addEventListener('click',e=>{if((suppressTaskClickUntil>Date.now()||suppressTabSwipeClickUntil>Date.now())&&e.detail!==0){suppressTaskClickUntil=0;suppressTabSwipeClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
