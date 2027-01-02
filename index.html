@@ -306,6 +306,10 @@ html.routine-view .site-header,html.board-view .site-header,html.settings-view .
 .site-header .brand{font-size:.95rem;gap:7px}.site-header .mark{padding:6px}.header-tools{display:flex;align-items:center;gap:10px;min-width:0}.header-sync{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:.84rem;font-weight:750;min-height:36px;padding:3px 8px;border-radius:7px;white-space:nowrap;background:var(--accent2)}.header-sync svg{width:16px;height:16px;flex:none}.header-sync.busy svg{animation:d4d-spin 1s linear infinite}@keyframes d4d-spin{to{transform:rotate(360deg)}}
 html.board-view .board{height:calc(100dvh - 187px)}
 @media(max-width:720px){html.routine-view .site-header,html.board-view .site-header,html.settings-view .site-header{height:39px;padding-inline:9px}.site-header .brand{font-size:.84rem}.header-tools{gap:5px}.site-header .status{font-size:.66rem;gap:3px}.header-sync{font-size:.78rem;min-height:34px;padding:3px 7px}.board-view .board{height:calc(100dvh - 165px)}}
+/* Full-screen tab swipes: keep vertical scrolling and existing drag handles. */
+html,body{overscroll-behavior-x:none}
+#main,.site-header,.nav,.fab,.q-list,.routine-top,.compact-routines{touch-action:pan-y pinch-zoom}
+html.tab-swipe-active{user-select:none;-webkit-user-select:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"></head>
 <body>
@@ -321,7 +325,7 @@ html.board-view .board{height:calc(100dvh - 187px)}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.3.1',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.3.2',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1072,12 +1076,12 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
 function dropTarget(x,y,type){let el=document.elementFromPoint(x,y);if(!el)return null;if(type==='task'){let list=el.closest('.q-list')||el.closest('.quad')?.querySelector('.q-list');if(!list)return null;let row=el.closest('.task-row');if(row&&row.dataset.task===drag.id)return null;if(list===drag.row.parentElement){let r=drag.row.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return null;}return {list,row,id:row?.dataset.task||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false,board:list.dataset.board,q:Number(list.dataset.quad)}}if(type==='routine'){let list=el.closest('#routineRows');if(!list)return null;let row=el.closest('.routine-row');if(row?.dataset.routine===drag.id)return null;return {list,row,id:row?.dataset.routine||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}let list=el.closest('#sublist');if(!list)return null;let row=el.closest('.subrow');if(row?.dataset.sub===drag.id)return null;return {list,row,id:row?.dataset.sub||null,after:row?y>row.getBoundingClientRect().top+row.getBoundingClientRect().height/2:false}}
 function clearDrop(){$$('.drop-active,.drag-before,.drag-after').forEach(x=>x.classList.remove('drop-active','drag-before','drag-after'))}
 function showDrop(x,y){clearDrop();let t=dropTarget(x,y,drag.type);if(t){t.list.classList.add('drop-active');if(t.row)t.row.classList.add(t.after?'drag-after':'drag-before')}return t}
-let suppressTaskClickUntil=0;
+let suppressTaskClickUntil=0, suppressTabSwipeClickUntil=0;
 function movedEnough(x,y,startX,startY){return Math.hypot(x-startX,y-startY)>=6}
 function taskLiftPosition(x,y,offsetX,offsetY){return {left:x-offsetX,top:y-offsetY}}
 const TASK_TOUCH_HOLD_MS=1000;
 function taskTouchIntent(dx,dy,elapsed){return elapsed>=TASK_TOUCH_HOLD_MS?'drag':Math.abs(dy)>=Math.abs(dx)?'scroll':'cancel'}
-document.addEventListener('click',e=>{if(suppressTaskClickUntil>Date.now()&&e.detail!==0){suppressTaskClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{if((suppressTaskClickUntil>Date.now()||suppressTabSwipeClickUntil>Date.now())&&e.detail!==0){suppressTaskClickUntil=0;suppressTabSwipeClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{
  if(e.button!==0||drag||e.isPrimary===false)return;
  suppressTaskClickUntil=0;
@@ -1142,6 +1146,36 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag-row=
 document.addEventListener('pointerdown',e=>{if(tab==='routine'&&e.target.closest('#weekStrip')&&e.button===0)weekSwipe={pid:e.pointerId,x:e.clientX,y:e.clientY}});
 document.addEventListener('pointerup',e=>{if(!weekSwipe||weekSwipe.pid!==e.pointerId)return;let dx=e.clientX-weekSwipe.x,dy=e.clientY-weekSwipe.y;weekSwipe=null;if(Math.abs(dx)>37&&Math.abs(dx)>Math.abs(dy)*1.35){ignoreWeekClickUntil=Date.now()+400;selected=addDay(selected,dx<0?7:-7);render()}});
 document.addEventListener('pointercancel',()=>{weekSwipe=null});
+/* Swipe anywhere on the main app, header or tab bar. Calendar and edit/drag gestures retain priority. */
+const TAB_ORDER=['routine','personal','family','settings'];
+let tabSwipe=null;
+function tabSwipeDestination(current,dx,dy){if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4)return null;let i=TAB_ORDER.indexOf(current),next=i+(dx<0?1:-1);return i>=0&&next>=0&&next<TAB_ORDER.length?TAB_ORDER[next]:null}
+function clearTabSwipe(){tabSwipe=null;document.documentElement.classList.remove('tab-swipe-active')}
+document.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch')return;
+ if(e.isPrimary===false){clearTabSwipe();return}
+ clearTabSwipe();suppressTabSwipeClickUntil=0;
+ if(e.button!==0||document.querySelector('dialog[open]')||e.target.closest('input:not([type=checkbox]),select,textarea,[contenteditable=true],[data-drag],#weekStrip'))return;
+ tabSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,start:Date.now(),axis:null,tab};
+},true);
+document.addEventListener('pointermove',e=>{
+ let s=tabSwipe;if(!s||s.id!==e.pointerId)return;
+ if(document.querySelector('dialog[open]')||tab!==s.tab||drag&&(drag.ghost||drag.type!=='task'||drag.intent==='drag'||drag.intent==='scroll')){clearTabSwipe();return}
+ let dx=e.clientX-s.x,dy=e.clientY-s.y;
+ if(!s.axis&&Math.hypot(dx,dy)>=10){if(Math.abs(dx)<Math.abs(dy)*1.4||drag&&Date.now()-s.start>=TASK_TOUCH_HOLD_MS){clearTabSwipe();return}s.axis='x';document.documentElement.classList.add('tab-swipe-active')}
+ if(s.axis==='x')e.preventDefault();
+},{capture:true,passive:false});
+document.addEventListener('pointerup',e=>{
+ let s=tabSwipe;if(!s||s.id!==e.pointerId)return;clearTabSwipe();
+ if(tab!==s.tab||document.querySelector('dialog[open]')||drag&&(drag.ghost||drag.type!=='task'||drag.intent==='drag'||drag.intent==='scroll'))return;
+ let dx=e.clientX-s.x,dy=e.clientY-s.y;
+ if((!s.axis&&drag&&Date.now()-s.start>=TASK_TOUCH_HOLD_MS)||Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.4)return;
+ if(drag&&drag.pid===e.pointerId)endDrag(e,true);
+ suppressTabSwipeClickUntil=Date.now()+500;e.preventDefault();e.stopImmediatePropagation();
+ let dest=tabSwipeDestination(s.tab,dx,dy);if(!dest)return;
+ setTab(dest);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#main').animate?.([{transform:'translateX('+(dx<0?20:-20)+'px)',opacity:.75},{transform:'translateX(0)',opacity:1}],{duration:160,easing:'ease-out'});
+},true);
+document.addEventListener('pointercancel',e=>{if(tabSwipe?.id===e.pointerId)clearTabSwipe()},true);
 document.addEventListener('keydown',e=>{if(tab==='routine'&&e.target.closest?.('#weekStrip')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();selected=addDay(selected,e.key==='ArrowLeft'?-7:7);render();$('.week-day.sel')?.focus()}});
 async function init(){try{await Repo.open();let v=await Repo.load();if(v){state=validImport(envelope(v));state.deviceId=v.deviceId;state.revision=v.revision;state.updatedAt=v.updatedAt;persistedRevision=v.revision||0}syncMeta=v?._sync?.version===1?v._sync:seedSync(state);syncMirror=syncProjection(state);drivePaused=!!syncMeta.paused;driveStatus=drivePaused?'동기화 일시 중지 · 기기에 저장 중':syncMeta.account?'Google Drive 재연결 필요 · 기기에 저장 중':'Google Drive 미연결';storageReady=true;status('기기 저장 완료');if(!v||!v._sync)await enqueue();else dailyBackup()}catch(e){blocked=true;status('저장소 접근 실패',true);console.error(e);notify('IndexedDB 연결 실패 · JSON 백업 필요')}tab=state.settings.start==='last'?state.settings.lastTab:state.settings.start;selected=logicalToday();$('#fab').disabled=false;render();showInstallGuide();lastAutoDay=logicalToday();lastNetworkEligible=automaticNetworkAllowed();if(autoAllowed()){loadDriveClient();scheduleAuto(0)}else if(syncMeta?.account)driveState('기기에 저장 중 · Wi-Fi 또는 수동 동기화')}
 init();
