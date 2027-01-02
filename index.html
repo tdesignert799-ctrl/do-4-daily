@@ -347,7 +347,7 @@ html.board-view .fab:focus-visible,html.board-view .fab:hover{background:#19734f
 @media(max-width:720px){html.board-view .board{height:calc(100dvh - 225px)}html.board-view .fab{width:44px;height:44px;bottom:80px;right:12px}}
 @media(max-height:580px){html.board-view .board{min-height:0;grid-template-rows:repeat(2,minmax(72px,1fr))}}
 /* Brief, local-only encouragement, floating just above navigation without intercepting taps. */
-#praiseBanner{position:absolute;left:50%;top:-32px;transform:translate(-50%,-50%);max-width:calc(100% - 24px);width:max-content;padding:10px 18px;border-radius:14px;background:rgba(211,242,224,.88);color:#194734;border:1px solid rgba(115,187,151,.45);box-shadow:0 3px 14px #173f2820;font-size:.92rem;font-weight:700;text-align:center;line-height:1.35;pointer-events:none;z-index:2}
+#praiseBanner{position:absolute;left:50%;top:-32px;transform:translate(-50%,-50%);max-width:calc(100% - 24px);width:max-content;padding:10px 18px;border-radius:14px;background:rgba(255,245,103,.94);color:#493b08;border:1px solid rgba(220,184,36,.65);box-shadow:0 3px 14px #684a2538;font-size:.92rem;font-weight:700;text-align:center;line-height:1.35;pointer-events:none;z-index:2}
 #praiseBanner[hidden]{display:none}
 #praiseBanner.praise-playing{animation:praisePulse 1.5s ease both}
 @keyframes praisePulse{0%{opacity:0;transform:translate(-50%,-40%)}8%,65%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
@@ -372,7 +372,7 @@ html.board-view .fab:focus-visible,html.board-view .fab:hover{background:#19734f
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.4.8',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.4.9',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
