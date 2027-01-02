@@ -325,7 +325,7 @@ html.tab-swipe-active{user-select:none;-webkit-user-select:none}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.3.2',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.3.3',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1080,6 +1080,7 @@ let suppressTaskClickUntil=0, suppressTabSwipeClickUntil=0;
 function movedEnough(x,y,startX,startY){return Math.hypot(x-startX,y-startY)>=6}
 function taskLiftPosition(x,y,offsetX,offsetY){return {left:x-offsetX,top:y-offsetY}}
 const TASK_TOUCH_HOLD_MS=1000;
+function taskReadyHaptic(d){if(d.hapticDone)return;d.hapticDone=true;try{if(typeof navigator.vibrate==='function')navigator.vibrate(50)}catch{}}
 function taskTouchIntent(dx,dy,elapsed){return elapsed>=TASK_TOUCH_HOLD_MS?'drag':Math.abs(dy)>=Math.abs(dx)?'scroll':'cancel'}
 document.addEventListener('click',e=>{if((suppressTaskClickUntil>Date.now()||suppressTabSwipeClickUntil>Date.now())&&e.detail!==0){suppressTaskClickUntil=0;suppressTabSwipeClickUntil=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('pointerdown',e=>{
@@ -1093,7 +1094,7 @@ document.addEventListener('pointerdown',e=>{
  let r=row.getBoundingClientRect();
  drag={type,id,row,h,x:e.clientX,y:e.clientY,pid:e.pointerId,ghost:null,origin:r,offsetX:e.clientX-r.left,offsetY:e.clientY-r.top,started:Date.now(),touch:e.pointerType==='touch',intent:null,list:type==='task'?row.closest('.q-list'):null,startScroll:type==='task'?(row.closest('.q-list')?.scrollTop||0):0};
  h.setPointerCapture(e.pointerId);e.preventDefault();
- if(type==='task'&&drag.touch){let d=drag;d.holdTimer=setTimeout(()=>{if(drag===d&&!d.intent&&!d.ghost)d.row.classList.add('drag-ready')},TASK_TOUCH_HOLD_MS)}
+ if(type==='task'&&drag.touch){let d=drag;d.holdTimer=setTimeout(()=>{if(drag===d&&!d.intent&&!d.ghost){d.row.classList.add('drag-ready');taskReadyHaptic(d)}},TASK_TOUCH_HOLD_MS)}
 });
 function liftTask(d){
  let ghost=d.row.cloneNode(true),quad=d.row.closest('.quad');
@@ -1108,7 +1109,7 @@ document.addEventListener('pointermove',e=>{
  if(!drag||e.pointerId!==drag.pid)return;
  if(drag.type==='task'&&drag.touch&&!drag.ghost){
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.intent){if(!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;drag.intent=taskTouchIntent(dx,dy,Date.now()-drag.started);clearTimeout(drag.holdTimer);drag.row.classList.remove('drag-ready')}
+  if(!drag.intent){if(!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;drag.intent=taskTouchIntent(dx,dy,Date.now()-drag.started);if(drag.intent==='drag')taskReadyHaptic(drag);clearTimeout(drag.holdTimer);drag.row.classList.remove('drag-ready')}
   if(drag.intent==='scroll'){if(drag.list)drag.list.scrollTop=drag.startScroll-dy;e.preventDefault();return}
   if(drag.intent==='cancel'){e.preventDefault();return}
  }else if(!drag.ghost&&!movedEnough(e.clientX,e.clientY,drag.x,drag.y))return;
