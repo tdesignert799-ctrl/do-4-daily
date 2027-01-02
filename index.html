@@ -310,6 +310,8 @@ html.board-view .board{height:calc(100dvh - 187px)}
 html,body{overscroll-behavior-x:none}
 #main,.site-header,.nav,.fab,.q-list,.routine-top,.compact-routines{touch-action:pan-y pinch-zoom}
 html.tab-swipe-active{user-select:none;-webkit-user-select:none}
+.task-history-line .history-actions{display:flex;flex:none;align-items:center;gap:5px}.task-history-line .history-actions .btn{white-space:nowrap;min-height:36px;padding:6px 9px}.task-history-line .task-delete-btn svg{width:15px;height:15px}
+@media(max-width:480px){.task-history-line{flex-wrap:wrap;gap:8px}.task-history-line>div:first-child{flex-basis:100%}.task-history-line .history-actions{margin-left:auto}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"></head>
 <body>
@@ -325,7 +327,7 @@ html.tab-swipe-active{user-select:none;-webkit-user-select:none}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.3.4',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.3.5',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -933,7 +935,7 @@ function updateSubs(){if(!taskDraft)return;$('#sublist').innerHTML=subHTML();$('
 function applyDraft(){syncDraft();if(!taskDraft.title){notify('제목을 입력해 주세요.');return false}let t=state.tasks.find(x=>x.id===taskDraft.id);Object.assign(t,copy(taskDraft),{updatedAt:now()});return true}
 function moveMenu(id,fromDraft=false){let t=state.tasks.find(t=>t.id===id);if(!t)return;if(fromDraft)syncDraft();let d=fromDraft?taskDraft:null;let rows=state.boards[t.board].filter(q=>q.id!==t.quad).map(q=>['move-confirm','이 보드: '+esc(q.title),'data-id="'+esc(id)+'" data-board="'+t.board+'" data-q="'+q.id+'"']);let other=t.board==='personal'?'family':'personal';rows.push(['move-confirm',boardTitles[other]+' → Inbox','data-id="'+esc(id)+'" data-board="'+other+'" data-q="4"']);openSheet('할 일 이동',menu(rows));taskDraft=d}
 function moveTask(id,board,q,target=null,after=false){let t=state.tasks.find(t=>t.id===id&&!t.deletedAt);if(!t)return;let orig=t.board,oq=t.quad;t.board=board;t.quad=q;t.updatedAt=now();let list=activeTasks(board,q).filter(x=>x.id!==id),idx=target?list.findIndex(x=>x.id===target):-1;if(idx<0)idx=list.length;else if(after)idx++;list.splice(idx,0,t);reRank(list);if(orig!==board||oq!==q)reRank(activeTasks(orig,oq))}
-function historyTasks(kind,board=null){let ts=state.tasks.filter(t=>!t.deletedAt&&(kind==='archive'?t.archivedAt:t.done&&!t.archivedAt)&&(!board||t.board===board));openSheet(kind==='archive'?'보관된 할 일':'완료된 할 일',ts.map(t=>'<div class="listline"><div><strong>'+esc(t.title)+'</strong><div class="small muted">'+esc(boardTitles[t.board])+' / '+esc(state.boards[t.board].find(x=>x.id===t.quad).title)+'</div></div>'+btn('task-open','보기','data-id="'+esc(t.id)+'"')+btn('task-restore','복원','data-id="'+esc(t.id)+'"')+'</div>').join('')||'<div class="empty">항목이 없습니다.</div>')}
+function historyTasks(kind,board=null){let ts=state.tasks.filter(t=>!t.deletedAt&&(kind==='archive'?t.archivedAt:t.done&&!t.archivedAt)&&(!board||t.board===board));openSheet(kind==='archive'?'보관된 할 일':'완료된 할 일',ts.map(t=>'<div class="listline task-history-line"><div><strong>'+esc(t.title)+'</strong><div class="small muted">'+esc(boardTitles[t.board])+' / '+esc(state.boards[t.board].find(x=>x.id===t.quad).title)+'</div></div><div class="history-actions">'+btn('task-open','보기','data-id="'+esc(t.id)+'"')+btn('task-restore','복원','data-id="'+esc(t.id)+'"')+(kind==='done'?btn('task-history-delete',trashIcon()+'<span>삭제</span>','data-id="'+esc(t.id)+'" aria-label="삭제"','btn danger task-delete-btn'):'')+'</div></div>').join('')||'<div class="empty">항목이 없습니다.</div>')}
 function manageRoutines(history=false){let rs=state.routines.filter(r=>!r.deletedAt&&(history?r.status!=='active':r.status==='active'));openSheet(history?'보관 및 종료된 루틴':'전체 루틴',rs.map(r=>{let c=currentConfig(r);return '<div class="listline"><div><strong>'+esc(c.icon)+' '+esc(c.title)+'</strong><div class="small muted">'+esc(routineLabel(c))+(history?' · '+(r.status==='ended'?'종료':'보관'):'')+'</div></div>'+btn(history?'routine-restore':'routine-menu',history?'복원':'관리','data-id="'+esc(r.id)+'"')+'</div>'}).join('')||'<div class="empty">루틴이 없습니다.</div>')}
 function loadExamples(){mutate(()=>{let today=logicalToday();let rr=[{title:'기상 시간 기록',icon:'☀️',mode:'time',slot:'일어나자마자'},{title:'책 읽기',icon:'📚',mode:'number',unit:'쪽',target:20},{title:'물 한 잔 마시기',icon:'💧',count:1,slot:'아침'},{title:'운동하기',icon:'💪',repeat:'weekly',weeklyTarget:2}].map(o=>makeRoutine(routineConfig({...o,start:addDay(today,-8)}),true));state.routines.push(...rr);for(let i=1;i<=4;i++){let k=addDay(today,-i);let c=configAt(rr[1],k);addLog(rr[1],c,k,[25,15,30,12][i-1]);addLog(rr[2],configAt(rr[2],k),k);if(i%2===0){let d=dateObj(k);d.setHours(6,30);addLog(rr[0],configAt(rr[0],k),k,1,d.toISOString())}}let tasks=[['오늘 처리할 업무','personal',1],['미디어 솔루션 학습','personal',2],['거래처 연락','personal',3],['새 아이디어 정리','personal',4],['가족 여행 계획','family',2],['친구에게 연락','family',4]];tasks.forEach(([t,b,q])=>state.tasks.push(makeTask(t,b,q,(activeTasks(b,q).length+1)*1024,true)));state.exampleLoaded=true},'예시 데이터를 추가했습니다.',true)}
 function download(name,content,type='application/json'){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
@@ -1039,6 +1041,7 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button');if(
  case 'board-history':historyTasks('done',b.dataset.board);break;
  case 'task-history':historyTasks('done');break;
  case 'task-archive':historyTasks('archive');break;
+ case 'task-history-delete':{let t=state.tasks.find(x=>x.id===id&&x.done&&!x.archivedAt&&!x.deletedAt);if(!t||!confirm('완료된 할 일 “'+t.title+'”을 삭제할까요?'))break;closeSheet();mutate(()=>{t.deletedAt=now();t.updatedAt=now()},'삭제했습니다.',true);break}
  case 'task-restore':{let t=state.tasks.find(x=>x.id===id);closeSheet();mutate(()=>{t.done=false;t.archivedAt=null;t.updatedAt=now()},'할 일을 복원했습니다.',true);break}
  case 'examples':if(!state.exampleLoaded){closeSheet();loadExamples()}break;
  case 'clear-examples':if(confirm('예시로 생성한 루틴과 할 일만 제거할까요? 해당 예시의 수정 기록도 제거됩니다.')){mutate(()=>{let rid=new Set(state.routines.filter(r=>r.example).map(r=>r.id));state.routines=state.routines.filter(r=>!r.example);state.tasks=state.tasks.filter(t=>!t.example);state.logs=state.logs.filter(l=>!rid.has(l.routineId));state.exampleLoaded=false},'예시를 제거했습니다.',true)}break;
