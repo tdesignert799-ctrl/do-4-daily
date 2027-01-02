@@ -42,8 +42,10 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
 .week-day.sel .week-num{outline:1px solid #73a98a;outline-offset:1px}
 .week-day.today .week-num{font-weight:900;box-shadow:inset 0 -2px 0 #73a98a}
 .compact-routines{margin-top:8px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel)}
-.compact-routines .routine-row{display:grid;grid-template-columns:minmax(74px,20%) minmax(0,1fr) minmax(55px,auto);gap:0;align-items:stretch;padding:0;min-height:48px;margin:0;border-bottom:1px solid var(--line)}
+.compact-routines .routine-row{display:grid;grid-template-columns:22px minmax(60px,calc(20% - 22px)) minmax(0,1fr) minmax(55px,auto);gap:0;align-items:stretch;padding:0;min-height:48px;margin:0;border-bottom:1px solid var(--line)}
 .compact-routines .routine-row:last-child{border-bottom:0}
+.routine-index{display:grid;place-items:center;min-width:0;background:var(--panel);color:#717a75;font-size:10px;font-weight:400;line-height:1;font-variant-numeric:tabular-nums;user-select:none;pointer-events:none}
+.dark .routine-index{color:#a0aaa3}
 .routine-slot{font-size:.72rem;color:var(--muted);border-right:1px solid var(--line);padding:8px 9px;overflow-wrap:anywhere;display:flex;align-items:center}
 .compact-routines .routine-name{gap:7px;padding:8px 10px;width:100%}
 .compact-routines .r-emoji{width:auto;height:auto;background:transparent;border-radius:0;font-size:1.04rem}
@@ -53,7 +55,7 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
 .compact-routines .record-btn.checked{background:#f0f8f2;color:#19734f}
 .compact-routines .record-btn .record-main{display:block;font-size:1.05rem;line-height:1.2}
 .compact-routines .record-btn .record-value{display:block;font-size:.71rem;line-height:1.2;margin-top:3px;font-weight:700}
-.compact-routines .routine-row.sorting{grid-template-columns:30px minmax(64px,17%) minmax(0,1fr) 64px}
+.compact-routines .routine-row.sorting{grid-template-columns:22px 30px minmax(50px,calc(17% - 22px)) minmax(0,1fr) 64px}
 .compact-routines .routine-row.sorting .routine-slot{padding-left:5px}
 .routine-sort-handle{align-self:stretch;min-width:30px;border-right:1px solid var(--line)}
 .routine-sort-keys{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;border-left:1px solid var(--line)}
@@ -69,12 +71,12 @@ html.routine-view .nav{box-shadow:0 -2px 10px #203d2910}
   .routine-tools{gap:1px}
   .week-strip{padding-bottom:5px}
   .compact-routines{margin-top:7px}
-  .compact-routines .routine-row{min-height:46px;grid-template-columns:minmax(60px,21%) minmax(0,1fr) minmax(50px,auto)}
+  .compact-routines .routine-row{min-height:46px;grid-template-columns:22px minmax(48px,calc(21% - 22px)) minmax(0,1fr) minmax(50px,auto)}
   .compact-routines .record-btn{min-height:46px;min-width:50px;max-width:82px;padding:5px 6px}
   .compact-routines .routine-name{padding:7px;gap:6px}
   .routine-slot{padding:6px;font-size:.7rem}
   .compact-routines .r-name{font-size:.86rem}
-  .compact-routines .routine-row.sorting{grid-template-columns:29px minmax(50px,15%) minmax(0,1fr) 60px}
+  .compact-routines .routine-row.sorting{grid-template-columns:22px 29px minmax(42px,calc(15% - 22px)) minmax(0,1fr) 60px}
 }
 
 /* Routine editor: independent search picker, seven highlights and custom colour. */
@@ -294,7 +296,7 @@ html.settings-view .site-header{height:52px}
 <script>
 'use strict';
 /* Data model, persistent repository and user interface are separated for later Drive adapter. */
-const APP='Do 4 Daily',VERSION='0.2.5',SCHEMA=1;
+const APP='Do 4 Daily',VERSION='0.2.6',SCHEMA=1;
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>globalThis.crypto?.randomUUID?.()||'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -796,7 +798,7 @@ function monthPicker(cursor=selected){monthCursor=cursor;let d=dateObj(cursor),y
  openSheet('날짜 선택','<div class="bar">'+btn('month-prev','‹','aria-label="이전 달"','iconbtn')+'<strong>'+y+'년 '+(m+1)+'월</strong>'+btn('month-next','›','aria-label="다음 달"','iconbtn')+'</div><div class="daygrid">'+wd.map(w=>'<div class="dow">'+w+'</div>').join('')+Array.from({length:count},(_,i)=>{let k=addDay(first,i),a=daily(k);return '<button class="datecell '+a.status+(k===selected?' sel':'')+(dateObj(k).getMonth()!==m?' outmonth':'')+'" data-act="month-date" data-date="'+k+'" aria-label="'+dateLabel(k)+'"><span class="daynum">'+dateObj(k).getDate()+'</span></button>'}).join('')+'</div><div class="sheet-actions">'+btn('today','오늘로 이동','','btn primary')+'</div>')
 }
 function renderRoutine(){let list=scheduledRoutines();return renderCalendar()+'<section class="compact-routines" id="routineRows" aria-label="'+dateLabel(selected)+' 루틴 목록">'+(list.length?list.map(({r,c},i)=>{let m=metric(r,selected,c),label=c.mode==='number'?(m.logs.length?'<span class="record-value">'+esc(Math.round(m.total*1e6)/1e6+' '+c.unit)+'</span>':'<span class="record-main">＋</span>'):(c.mode==='time'?(m.logs.length?'<span class="record-main">'+esc(c.icon)+'</span><span class="record-value">'+localTime(m.logs.at(-1).recordedAt)+'</span>':'<span class="record-main">◷</span>'):'<span class="record-main">'+(m.done?'✓':m.total?m.total+'/'+m.goal:'○')+'</span>'),meta=c.repeat==='weekly'?'이번 주 '+weeklyCount(r,selected)+'/'+c.weeklyTarget+'일':c.mode==='number'?'목표 '+c.target+' '+c.unit:c.count>1?'목표 '+c.count+'회':c.repeat!=='daily'?routineLabel(c):'',slot=i===0||list[i-1].c.slot!==c.slot?esc(c.slot==='하루 전체'?'':c.slot):'';
- return '<div class="routine-row '+(routineSorting?'sorting':'')+(c.highlight?' highlighted':'')+'" '+(c.highlight?'style="'+hlStyle(c.highlightColor)+'"':'')+' data-routine="'+esc(r.id)+'">'+(routineSorting?'<button class="handle routine-sort-handle" data-drag="routine" data-id="'+esc(r.id)+'" aria-label="루틴 순서 드래그">⠿</button>':'')+'<div class="routine-slot">'+slot+'</div><button class="routine-name" data-act="routine-menu" data-id="'+esc(r.id)+'"><span class="r-emoji">'+esc(c.icon)+'</span><span style="min-width:0"><span class="r-name">'+esc(c.title.startsWith(c.icon)?c.title.slice(c.icon.length).trimStart():c.title)+'</span>'+(c.streakEnabled?'<span class="r-meta">🔥 '+individualStreak(r,selected)+'</span>':'')+(meta?'<span class="r-meta">'+esc(meta)+'</span>':'')+'</span></button>'+(routineSorting?'<div class="routine-sort-keys"><button data-act="routine-up" data-id="'+esc(r.id)+'" aria-label="위로 이동" '+(!i?'disabled':'')+'>↑</button><button data-act="routine-down" data-id="'+esc(r.id)+'" aria-label="아래로 이동" '+(i===list.length-1?'disabled':'')+'>↓</button></div>':'<button class="record-btn '+(m.done?'checked':'')+'" data-act="record" data-id="'+esc(r.id)+'" aria-label="'+esc(c.title)+' 기록" '+(selected>logicalToday()?'disabled':'')+'>'+label+'</button>')+'</div>'
+ return '<div class="routine-row '+(routineSorting?'sorting':'')+(c.highlight?' highlighted':'')+'" '+(c.highlight?'style="'+hlStyle(c.highlightColor)+'"':'')+' data-routine="'+esc(r.id)+'">'+'<span class="routine-index" aria-hidden="true">'+(i+1)+'</span>'+(routineSorting?'<button class="handle routine-sort-handle" data-drag="routine" data-id="'+esc(r.id)+'" aria-label="루틴 순서 드래그">⠿</button>':'')+'<div class="routine-slot">'+slot+'</div><button class="routine-name" data-act="routine-menu" data-id="'+esc(r.id)+'"><span class="r-emoji">'+esc(c.icon)+'</span><span style="min-width:0"><span class="r-name">'+esc(c.title.startsWith(c.icon)?c.title.slice(c.icon.length).trimStart():c.title)+'</span>'+(c.streakEnabled?'<span class="r-meta">🔥 '+individualStreak(r,selected)+'</span>':'')+(meta?'<span class="r-meta">'+esc(meta)+'</span>':'')+'</span></button>'+(routineSorting?'<div class="routine-sort-keys"><button data-act="routine-up" data-id="'+esc(r.id)+'" aria-label="위로 이동" '+(!i?'disabled':'')+'>↑</button><button data-act="routine-down" data-id="'+esc(r.id)+'" aria-label="아래로 이동" '+(i===list.length-1?'disabled':'')+'>↓</button></div>':'<button class="record-btn '+(m.done?'checked':'')+'" data-act="record" data-id="'+esc(r.id)+'" aria-label="'+esc(c.title)+' 기록" '+(selected>logicalToday()?'disabled':'')+'>'+label+'</button>')+'</div>'
  }).join(''):'<div class="empty"><strong>예정된 루틴이 없어요</strong>＋ 버튼으로 루틴을 추가하세요.</div>'+(!state.exampleLoaded&&!state.routines.length?'<div class="routine-empty-actions">'+btn('examples','예시 데이터 넣기','','btn')+'</div>':''))+'</section>'}
 function renderBoard(board){let tasks=state.tasks.filter(t=>t.board===board&&!t.deletedAt&&!t.archivedAt&&!t.done);return '<div class="heading"><div><h1>'+boardTitles[board]+'</h1></div>'+btn('board-history','완료 기록','data-board="'+board+'"','btn')+'</div><div class="board">'+state.boards[board].map(q=>'<section class="quad" style="--q:'+q.color+'"><button class="quad-head" data-act="quad-edit" data-q="'+q.id+'"><span class="qicon">'+esc(q.icon)+'</span><span class="qtitle">'+esc(q.title)+(q.id===4&&q.title!=='Inbox'?'<span class="inbox-label">Inbox</span>':'')+'</span><span class="qcount">'+visibleTasks(board,q.id).length+'</span><span class="qedit">✎</span></button><div class="q-list" data-board="'+board+'" data-quad="'+q.id+'">'+(visibleTasks(board,q.id).map(t=>'<article class="task-row '+(t.done?'done':'')+'" data-task="'+esc(t.id)+'" data-drag-row="task"><input class="check" type="checkbox" '+(t.done?'checked':'')+' data-act="task-check" data-id="'+esc(t.id)+'" aria-label="'+esc(t.title)+' 완료"><button class="task-title" data-act="task-open" data-id="'+esc(t.id)+'">'+esc(t.title)+(t.subtasks.length||t.due?'<span class="tiny">'+(t.subtasks.length?'☑ '+t.subtasks.filter(s=>s.done).length+'/'+t.subtasks.length:'')+(t.due?' · '+esc(t.due.slice(5)):'')+'</span>':'')+'</button></article>').join('')||'')+'</div></section>').join('')+'</div>'}
 function options(list,value){return list.map(([k,l])=>'<option value="'+esc(k)+'" '+(String(k)===String(value)?'selected':'')+'>'+esc(l)+'</option>').join('')}
